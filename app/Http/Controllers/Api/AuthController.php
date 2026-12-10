@@ -1,0 +1,386 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Models\User;
+use App\Models\Otp;
+use App\Mail\OtpVerificationMail;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Database\QueryException;
+
+class AuthController extends Controller
+{
+    /**
+     * SIGNUP
+     */
+    public function signup(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'name' => ['required', 'string', 'max:255'],
+            'company_name' => ['nullable', 'string', 'max:255'],
+            'phone_number' => [
+                'required',
+                'string',
+                'max:20',
+                'unique:users,phone_number',
+            ],
+            'email' => [
+                'required',
+                'email',
+                'max:255',
+                'unique:users,email',
+            ],
+            'password' => [
+                'required',
+                Password::min(8)->letters()->numbers(),
+            ],
+        ], [
+            // Custom friendly validation messages (optional)
+            'phone_number.unique' => 'This phone number is already registered.',
+            'email.unique' => 'This email address is already registered.',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => false,
+                'message' => $validator->errors()->first(), // Returns the first specific error directly
+                'errors' => $validator->errors(),
+            ], 200);
+        }
+
+
+        try {
+            $user = User::create([
+                'name' => $request->name,
+                'company_name' => $request->company_name,
+                'phone_number' => $request->phone_number,
+                'email' => $request->email,
+                'password' => $request->password, // Ensure 'password' => 'hashed' is in User model $casts
+            ]);
+
+            $otp = (string) random_int(100000, 999999);
+
+            $this->generateOtp($user, $otp, 'email_verification');
+            $this->sendOtpEmail($user, $otp);
+
+
+            return response()->json([
+                'status' => true,
+                'message' => 'Registration successful. OTP sent to your email.',
+                'data' => [
+                    'user_id' => $user->id,
+                    'email' => $user->email,
+                    'otp_type' => 'email_verification',
+                    'otp_required' => true,
+                ],
+            ], 200);
+        } catch (\Throwable $e) {
+            Log::error('Signup Database Error: ' . $e->getMessage());
+
+            return response()->json([
+                'status' => false,
+                'message' => 'A database error occurred while creating your account. Please try again.',
+                // Remove 'error' in production for security
+                'error' => config('app.debug') ? $e->getMessage() : null,
+            ], 200);
+        } catch (\Throwable $e) {
+            Log::error('Signup Error: ' . $e->getMessage());
+
+            return response()->json([
+                'status' => false,
+                'message' => 'Unable to complete registration or send verification email. Please try again.',
+                'error' => config('app.debug') ? $e->getMessage() : null,
+            ], 200);
+        }
+    }
+
+    /**
+     * GENERATE OTP
+     */
+    private function generateOtp(
+        User $user,
+        string $otp,
+        string $otpType
+    ): Otp {
+
+        // Remove previous OTP of the same type
+        Otp::where('user_id', $user->id)
+            ->where('otp_type', $otpType)
+            ->delete();
+
+        return Otp::create([
+            'user_id' => $user->id,
+            'otp' => Hash::make($otp),
+            'otp_type' => $otpType,
+            'expires_at' => now()->addMinutes(5),
+        ]);
+    }
+
+
+    /**
+     * SEND OTP EMAIL
+     */
+    private function sendOtpEmail(User $user, string $otp): bool
+    {
+        try {
+
+            Log::info('JLDEV OTP Email: Sending started', [
+                'user_id' => $user->id,
+                'email' => $user->email,
+            ]);
+
+            Mail::to($user->email)->send(
+                new OtpVerificationMail($user, $otp)
+            );
+
+            Log::info('JLDEV OTP Email: Sent successfully to mail transport', [
+                'user_id' => $user->id,
+                'email' => $user->email,
+            ]);
+
+            return true;
+        } catch (\Throwable $e) {
+
+            Log::error('JLDEV OTP Email: Sending failed', [
+                'user_id' => $user->id,
+                'email' => $user->email,
+                'error' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+            ]);
+
+            return false;
+        }
+    }
+
+
+    /**
+     * VERIFY OTP
+     */
+    public function verifyOtp(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'user_id' => ['required', 'integer', 'exists:users,id'],
+            'otp' => ['required', 'digits:6'],
+            'otp_type' => [
+                'required',
+                'string',
+                Rule::in(['email_verification']),
+            ],
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => false,
+                'message' => $validator->errors()->first(),
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+        $user = User::find($request->user_id);
+
+        if ($user->email_verified_at) {
+            return response()->json([
+                'status' => true,
+                'message' => 'Email already verified.',
+            ]);
+        }
+
+        $otpRecord = Otp::where('user_id', $user->id)
+            ->where('otp_type', $request->otp_type)
+            ->latest('id')
+            ->first();
+
+        if (!$otpRecord) {
+            return response()->json([
+                'status' => false,
+                'message' => 'OTP not found. Please request a new OTP.',
+            ], 400);
+        }
+
+        if (now()->greaterThan($otpRecord->expires_at)) {
+            $otpRecord->delete();
+
+            return response()->json([
+                'status' => false,
+                'message' => 'OTP expired. Please request a new OTP.',
+            ], 400);
+        }
+
+        if (!Hash::check($request->otp, $otpRecord->otp)) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Invalid OTP.',
+            ], 400);
+        }
+
+        $user->update([
+            'email_verified_at' => now(),
+        ]);
+
+        $otpRecord->delete();
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Email verified successfully. You can now login.',
+        ]);
+    }
+
+    /**
+     * RESEND OTP
+     */
+    public function resendOtp(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'user_id' => ['required', 'integer', 'exists:users,id'],
+            'otp_type' => [
+                'required',
+                'string',
+                Rule::in(['email_verification']),
+            ],
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => false,
+                'message' => $validator->errors()->first(),
+                'errors' => $validator->errors(),
+            ], 200);
+        }
+
+        $user = User::find($request->user_id);
+
+        if (
+            $request->otp_type === 'email_verification' &&
+            $user->email_verified_at
+        ) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Email is already verified.',
+            ], 400);
+        }
+
+        $otp = (string) random_int(100000, 999999);
+
+        try {
+            $this->generateOtp(
+                $user,
+                $otp,
+                $request->otp_type
+            );
+
+            if (!$this->sendOtpEmail($user, $otp)) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Unable to send OTP. Please try again.',
+                ], 200);
+            }
+        } catch (\Throwable $e) {
+
+            Log::error('JLDEV Resend OTP Error', [
+                'user_id' => $user->id,
+                'error' => $e->getMessage(),
+            ]);
+
+            return response()->json([
+                'status' => false,
+                'message' => 'Unable to send OTP. Please try again.',
+            ], 200);
+        }
+
+        return response()->json([
+            'status' => true,
+            'message' => 'New OTP sent successfully.',
+            'data' => [
+                'user_id' => $user->id,
+                'otp_type' => $request->otp_type,
+            ],
+        ]);
+    }
+
+
+
+    /**
+     * LOGIN
+     */
+    public function login(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'email' => ['required', 'email'],
+            'password' => ['required', 'string'],
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Validation failed.',
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+        $user = User::where('email', $request->email)->first();
+
+        if (!$user || !Hash::check($request->password, $user->password)) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Invalid email or password.',
+            ], 401);
+        }
+
+        if (!$user->email_verified_at) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Please verify your email before login.',
+                'otp_required' => true,
+                'email' => $user->email,
+                'otp_type' => 'email_verification',
+            ], 403);
+        }
+
+        $token = $user->createToken('auth_token')->plainTextToken;
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Login successful.',
+            'data' => [
+                'user' => $user,
+                'token' => $token,
+                'token_type' => 'Bearer',
+            ],
+        ]);
+    }
+
+
+    /**
+     * LOGOUT
+     */
+    public function logout(Request $request)
+    {
+        $request->user()->currentAccessToken()->delete();
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Logout successful.',
+        ]);
+    }
+
+
+    /**
+     * LOGGED IN USER
+     */
+    public function profile(Request $request)
+    {
+        return response()->json([
+            'status' => true,
+            'data' => $request->user(),
+        ]);
+    }
+}

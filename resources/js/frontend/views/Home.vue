@@ -1,0 +1,238 @@
+<template>
+  <div class="frontend-page frontend-home">
+    <!-- Hero Section -->
+    <section class="fast-banner">
+      <Swiper
+        id="slider"
+        class="mySlider"
+        :modules="modules"
+        :slides-per-view="1"
+        :loop="true"
+        :pagination="{ clickable: true }"
+        :navigation="true"
+        :autoplay="{
+          delay: 5000,
+          disableOnInteraction: false,
+        }">
+        <SwiperSlide v-for="(slide, index) in slides" :key="index">
+          <div :class="slide.bannerClass">
+            <div class="container">
+              <div class="row">
+                <div class="col-xxl-6 col-xl-6 col-lg-8">
+                  <div class="heroSection_text">
+                    <component :is="index === 0 ? 'h1' : 'h2'">
+                      {{ slide.title }}
+                    </component>
+
+                    <p>{{ slide.description }}</p>
+
+                    <div class="heroSecton_bt_n">
+                      <a :href="slide.primaryLink">
+                        {{ slide.primaryBtnText }}
+                      </a>
+
+                      <a :href="slide.secondaryLink">
+                        {{ slide.secondaryBtnText }}
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </SwiperSlide>
+      </Swiper>
+    </section>
+
+    <!-- Product Section -->
+    <section class="SHOP-CATEGORY">
+      <div class="container">
+        <div class="row">
+          <div class="SHOPBYstartCATEGORY-text">
+            <h6>SHOP BY PRODUCT</h6>
+            <h2>Find What You Need, Not What We Feel Like Showing You</h2>
+            <p>Three categories, real filters, no guessing games.</p>
+          </div>
+        </div>
+
+        <div class="row margin-bottom">
+          <!-- Loading -->
+          <div v-if="loading" class="col-12 text-center py-5">
+            <p>Loading products...</p>
+          </div>
+
+          <!-- Products -->
+          <template v-else-if="products.length">
+            <div v-for="product in products" :key="product.id" class="col-xxl-3 col-xl-3 col-lg-3 col-md-6 col-sm-6">
+              <div class="shop-box">
+                <router-link :to="`/product/${product.slug}`" class="product-image-link">
+                  <img :src="product.featured_image_preview || fallbackImage" :alt="product.name" @error="handleProductImageError" />
+                </router-link>
+
+                <div>
+                  <h3>{{ product.name }}</h3>
+
+                  <router-link :to="`/product/${product.slug}`"> VISIT PRODUCT </router-link>
+                </div>
+              </div>
+            </div>
+          </template>
+
+          <!-- No Products -->
+          <div v-else class="col-12 text-center py-5">
+            <p>No products available.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Buyer Section -->
+    <section class="Buyer-us">
+      <div class="container">
+        <div class="row">
+          <div class="col-xxl-6 col-xl-6 col-lg-6 col-md-12 col-sm-12">
+            <div class="Buyer-us_text">
+              <h6>WHY CONTRACTORS CHOOSE JL INDUSTRIAL SUPPLY</h6>
+              <h2>Here's Why Buyers Switch To Us, And Why They Stay</h2>
+            </div>
+
+            <div class="product-support">
+              <div>
+                <a class="flex" href="">
+                  <div class="round">
+                    <!-- Existing icon can be placed here -->
+                  </div>
+
+                  <div>
+                    <h5>Product Sourcing and technical support</h5>
+                  </div>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-xxl-6 col-xl-6 col-lg-6 col-md-12 col-sm-12">
+            <div class="buyer-img">
+              <img alt="" src="/frontend-assets/image/gcm.jpg" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Brand Slider -->
+    <section class="brand-slider">
+      <div class="brand-text">
+        <h6>OUR PARTNERS</h6>
+        <h2>Brands We Have Worked With</h2>
+      </div>
+
+      <div class="slideMain">
+        <marquee behavior="scroll" class="marque" direction="left" loop="infinite" scrollamount="4">
+          <div class="auto-slide">
+            <img alt="" src="/frontend-assets/image/WhatsApp.png" />
+            <img alt="" src="/frontend-assets/image/WhatsApp1.png" />
+            <img alt="" src="/frontend-assets/image/WhatsApp2.png" />
+            <img alt="" src="/frontend-assets/image/WhatsApp3.png" />
+            <img alt="" src="/frontend-assets/image/WhatsApp4.png" />
+            <img alt="" src="/frontend-assets/image/WhatsApp5.png" />
+            <img alt="" src="/frontend-assets/image/WhatsApp6.png" />
+            <img alt="" src="/frontend-assets/image/WhatsApp7.png" />
+            <img alt="" src="/frontend-assets/image/WhatsApp8.png" />
+            <img alt="" src="/frontend-assets/image/WhatsApp9.png" />
+            <img alt="" src="/frontend-assets/image/WhatsApp10.png" />
+          </div>
+        </marquee>
+      </div>
+    </section>
+  </div>
+</template>
+
+<script setup>
+import { ref, onMounted, computed } from 'vue';
+
+import { Swiper, SwiperSlide } from 'swiper/vue';
+import { Navigation, Pagination, Autoplay } from 'swiper/modules';
+import { loadingStore } from '@/services/loading';
+
+import 'swiper/css';
+import 'swiper/css/navigation';
+import 'swiper/css/pagination';
+
+// Existing Axios instance
+import api from '@/services/axios';
+
+// Swiper modules
+const modules = [Navigation, Pagination, Autoplay];
+
+// Product data
+const products = ref([]);
+
+const loading = computed(() => loadingStore.loading);
+
+const fallbackImage = '/frontend-assets/image/product.png';
+
+// Fetch Home Products API
+const getHomeProducts = async () => {
+  try {
+    const response = await api.post('/home');
+
+    if (response.data && response.data.status === true) {
+      products.value = response.data.data?.featuredProducts || [];
+    } else {
+      products.value = [];
+      console.error('Unable to fetch home products.');
+    }
+  } catch (error) {
+    products.value = [];
+
+    console.error('Home products API error:', error);
+  } finally {
+  }
+};
+
+// Image fallback
+const handleProductImageError = (event) => {
+  event.target.onerror = null;
+  event.target.src = fallbackImage;
+};
+
+// Fetch products when component loads
+onMounted(() => {
+  getHomeProducts();
+});
+
+// Hero slider data
+const slides = ref([
+  {
+    bannerClass: 'fast-banner1',
+    title: 'We Build Part Of Your Order. We Stock The Rest.',
+    description:
+      'JL Industrial Supply manufactures our own line of abrasives and cutting accessories, and stocks every major brand you already run on — Milwaukee, 3M, Norton, Lincoln, and more. One account. One invoice. One call, whatever the job needs.',
+    primaryBtnText: 'BROWSE THE FULL CATALOG',
+    primaryLink: '#',
+    secondaryBtnText: 'TALK TO A REP',
+    secondaryLink: '#',
+  },
+  {
+    bannerClass: 'fast-banner1',
+    title: 'We Build Part Of Your Order. We Stock The Rest.',
+    description:
+      'JL Industrial Supply manufactures our own line of abrasives and cutting accessories, and stocks every major brand you already run on — Milwaukee, 3M, Norton, Lincoln, and more. One account. One invoice. One call, whatever the job needs.',
+    primaryBtnText: 'BROWSE THE FULL CATALOG',
+    primaryLink: '#',
+    secondaryBtnText: 'TALK TO A REP',
+    secondaryLink: '#',
+  },
+  {
+    bannerClass: 'fast-banner1',
+    title: 'We Build Part Of Your Order. We Stock The Rest.',
+    description:
+      'JL Industrial Supply manufactures our own line of abrasives and cutting accessories, and stocks every major brand you already run on — Milwaukee, 3M, Norton, Lincoln, and more. One account. One invoice. One call, whatever the job needs.',
+    primaryBtnText: 'BROWSE THE FULL CATALOG',
+    primaryLink: '#',
+    secondaryBtnText: 'TALK TO A REP',
+    secondaryLink: '#',
+  },
+]);
+</script>
