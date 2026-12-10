@@ -61,7 +61,7 @@ api.interceptors.response.use(
 
     if (error.response?.status === 401) {
       localStorage.removeItem('token');
-      window.location.href = '/#/pages/login';
+      window.location.href = '/';
     }
 
     if (error.response?.data?.errors) {

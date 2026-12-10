@@ -40,8 +40,17 @@ class AuthController extends Controller
             ],
             'password' => [
                 'required',
-                Password::min(8)->letters()->numbers(),
+                'confirmed', // Automatically looks for a 'password_confirmation' field
+                'string',
+                'min:8',
+                'regex:/[A-Z]/',
+                'regex:/[a-z]/',
+                'regex:/[0-9]/',
+                'regex:/[^A-Za-z0-9]/',
             ],
+            'password_confirmation' => [
+                'required',
+            ]
         ], [
             // Custom friendly validation messages (optional)
             'phone_number.unique' => 'This phone number is already registered.',
@@ -182,7 +191,7 @@ class AuthController extends Controller
                 'status' => false,
                 'message' => $validator->errors()->first(),
                 'errors' => $validator->errors(),
-            ], 422);
+            ], 200);
         }
 
         $user = User::find($request->user_id);
@@ -208,6 +217,7 @@ class AuthController extends Controller
 
         if (now()->greaterThan($otpRecord->expires_at)) {
             $otpRecord->delete();
+            $data = [];
 
             return response()->json([
                 'status' => false,
@@ -227,10 +237,20 @@ class AuthController extends Controller
         ]);
 
         $otpRecord->delete();
+        $data = [];
+        if ($request->otp_type == 'email_verification') {
+            $token = $user->createToken('auth_token')->plainTextToken;
+            $data = [
+                'user' => $user,
+                'token' => $token,
+                'token_type' => 'Bearer',
+            ];
+        }
 
         return response()->json([
             'status' => true,
             'message' => 'Email verified successfully. You can now login.',
+            'data' => $data
         ]);
     }
 
@@ -323,7 +343,7 @@ class AuthController extends Controller
                 'status' => false,
                 'message' => 'Validation failed.',
                 'errors' => $validator->errors(),
-            ], 422);
+            ], 200);
         }
 
         $user = User::where('email', $request->email)->first();
@@ -332,7 +352,7 @@ class AuthController extends Controller
             return response()->json([
                 'status' => false,
                 'message' => 'Invalid email or password.',
-            ], 401);
+            ], 200);
         }
 
         if (!$user->email_verified_at) {
@@ -342,7 +362,7 @@ class AuthController extends Controller
                 'otp_required' => true,
                 'email' => $user->email,
                 'otp_type' => 'email_verification',
-            ], 403);
+            ], 200);
         }
 
         $token = $user->createToken('auth_token')->plainTextToken;

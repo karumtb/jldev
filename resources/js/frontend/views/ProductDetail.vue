@@ -296,6 +296,9 @@ import {
 import { useRoute } from 'vue-router';
 import api from '@/services/axios';
 import { loadingStore } from '@/services/loading';
+import { useCartStore } from '@/stores/cartStore';
+
+const { addToCart, cartState } = useCartStore();
 
 const route = useRoute();
 
@@ -318,7 +321,19 @@ const similarProducts = ref([]);
 const similarProductsLoading = ref(false);
 
 const fallbackImage = '/frontend-assets/image/flexcut.png';
+const handleAddToCart = async (product) => {
+  try {
+    const response = await addToCart({
+      product_id: product.id,
+      quantity: 4,
+      variant_id: product.variant_id,
+    });
 
+    toast.success(response.message || 'Product added to cart.');
+  } catch (error) {
+    toast.error(error.response?.data?.message || error.message || 'Unable to add product to cart.');
+  }
+};
 // =================================
 // PRODUCT IMAGES
 // =================================

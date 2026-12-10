@@ -408,7 +408,7 @@ const submitRegistration = async () => {
                   <div class="col-12">
                     <div>
                       <button type="submit" class="create_bt" :disabled="btnLoading">
-                        <span v-if="btnLoading">Please Wait<CSpinner size="sm" class="me-1" /> </span>
+                        <span v-if="btnLoading">Please Wait <CSpinner size="sm" class="me-1" /> </span>
 
                         <span v-else> CREATE ACCOUNT </span>
                       </button>

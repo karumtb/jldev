@@ -1,10 +1,11 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue';
+import { CFormFeedback, CSpinner } from '@coreui/vue';
 
 import { useRouter } from 'vue-router';
 import { useToast } from 'vue-toastification';
 
-import api from '@/services/adminAxios';
+import api from '@/services/axios';
 
 // --------------------------------------------------
 // PROPS
@@ -340,7 +341,7 @@ onUnmounted(() => {
                 <!-- VERIFY BUTTON -->
                 <div class="otp-button-wrapper">
                   <button type="submit" class="create_bt" :disabled="!canVerify">
-                    <span v-if="loading"> Verifying... </span>
+                    <span v-if="loading"> Please Wait <CSpinner size="sm" class="me-1" /> </span>
 
                     <span v-else> VERIFY OTP </span>
                   </button>
