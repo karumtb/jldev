@@ -67,7 +67,7 @@ class CartController extends Controller
             'status' => true,
             'message' => 'Cart fetched successfully.',
             'data' => $cart,
-            'total_items' => $cart->sum('quantity'),
+            'total_items' => count($cart),
         ]);
     }
 

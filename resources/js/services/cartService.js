@@ -17,3 +17,8 @@ export const getCartItems = async () => {
 
   return response.data;
 };
+export const removeCartItem = async (payload) => {
+  const response = await api.post('/cart/remove', { cart_id: payload?.cart_id });
+
+  return response.data;
+};

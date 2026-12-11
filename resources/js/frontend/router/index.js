@@ -1,7 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router';
 
 import FrontendLayout from '../layouts/FrontendLayout.vue';
-
+import { setRedirectUrl } from './authRedirect';
 const routes = [
   {
     path: '/',
@@ -15,6 +15,14 @@ const routes = [
       { path: 'sign-in', name: 'frontend-sign-in', component: () => import('../views/SignIn.vue') },
       { path: 'create-account', name: 'frontend-create-account', component: () => import('../views/CreateAccount.vue') },
       { path: 'rfq-list', name: 'frontend-rfq-list', component: () => import('../views/Cart.vue') },
+      {
+        path: 'checkout',
+        name: 'frontend-checkout',
+        component: () => import('../views/Checkout.vue'),
+        meta: {
+          requiresAuth: true,
+        },
+      },
     ],
   },
   { path: '/:pathMatch(.*)*', redirect: '/' },
@@ -28,5 +36,15 @@ const router = createRouter({
     return { top: 0 };
   },
 });
+router.beforeEach((to) => {
+  const token = localStorage.getItem('auth_token');
 
+  if (to.matched.some((route) => route.meta.requiresAuth) && !token) {
+    setRedirectUrl(to.fullPath);
+
+    return { name: 'frontend-sign-in' }; // Use your actual login route name
+  }
+
+  return true;
+});
 export default router;

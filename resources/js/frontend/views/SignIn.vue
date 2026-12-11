@@ -15,9 +15,7 @@ const btnLoading = ref(false);
 const submitted = ref(false);
 const otp_required = ref(false);
 const otpUser = ref(null);
-
-// --------------------------------------------------
-// FORM
+import { getRedirectUrl, clearRedirectUrl } from '../router/authRedirect.js'; // FORM
 // --------------------------------------------------
 
 const { form, errors, validate, validateField, isInvalid } = useFormBuilder({
@@ -150,10 +148,20 @@ const handleLoginSuccess = (result) => {
     localStorage.setItem('auth_user', JSON.stringify(user));
   }
 
+  const redirectPath = getRedirectUrl();
+  console.log(redirectPath);
+
+  clearRedirectUrl();
+
+  if (redirectPath) {
+    router.push(redirectPath);
+  } else {
+    router.push('/');
+  }
+
   toast.success(result.message || 'Login successful.');
 
   // Redirect after successful login
-  router.push('/');
 };
 
 // --------------------------------------------------
@@ -244,7 +252,7 @@ const handleOtpVerified = async () => {
                 <!-- SIGN UP -->
                 <h4>NEW HERE?</h4>
 
-                <router-link class="create" to="/sign-up"> CREATE AN ACCOUNT </router-link>
+                <router-link class="create" to="/create-account"> CREATE AN ACCOUNT </router-link>
               </div>
             </form>
           </div>
@@ -259,6 +267,6 @@ const handleOtpVerified = async () => {
     :user-id="otpUser.user_id"
     :email="otpUser.email"
     :otp-type="otpUser.otp_type"
-    @verified="handleOtpVerified"
+    @verified="handleLoginSuccess"
     @back="otp_required = false" />
 </template>

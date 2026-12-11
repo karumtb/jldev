@@ -189,8 +189,6 @@ const verifyOtp = async () => {
       toast.success(response.data.message || 'Email verified successfully.');
 
       emit('verified', response.data);
-
-      router.push('/sign-in');
     } else {
       otpError.value = response.data.message || 'Invalid OTP.';
 

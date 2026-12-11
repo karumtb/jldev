@@ -1,13 +1,14 @@
+```vue
 <template>
   <div class="frontend-page frontend-productdetail">
     <div class="container">
-      <!-- Loading -->
-      <CSpinner v-if="loading" size="sm" class="me-1" />
+      <!-- Product Loading -->
+      <CSpinner v-if="productLoading" size="sm" class="me-1" />
 
       <!-- Error -->
       <div v-else-if="error" class="text-center py-5">
         <p>{{ error }}</p>
-        <button class="btn btn-primary" @click="getProductDetail">Retry</button>
+        <button type="button" class="btn btn-primary" @click="getProductDetail">Retry</button>
       </div>
 
       <template v-else-if="product">
@@ -20,10 +21,7 @@
               {{ product.category.name }}
             </router-link>
 
-            /
-            <a class="active" href="javascript:void(0)">
-              {{ product.name }}
-            </a>
+            / <span class="active">{{ product.name }}</span>
           </div>
         </div>
 
@@ -41,7 +39,7 @@
                   <a
                     v-for="(image, index) in productImages"
                     :key="index"
-                    href="javascript:void(0)"
+                    href="#"
                     :class="{ active1: activeImage === image }"
                     @click.prevent="selectImage(image)">
                     <img class="img-fluid" :src="image" :alt="`${product.name} ${index + 1}`" @error="handleImageError" />
@@ -94,12 +92,20 @@
                     <button type="button" class="increment" @click="changeMainQuantity(1)">+</button>
                   </div>
 
+                  <!-- Add Main Product -->
                   <div class="add-list_btn">
-                    <router-link to="/rfq-list"> + ADD TO RFQ LIST </router-link>
+                    <button type="button" :disabled="mainCartLoading" @click.stop="addMainProductToCart">
+                      <template v-if="mainCartLoading">
+                        <CSpinner size="sm" class="me-1" />
+                        PLEASE WAIT
+                      </template>
+
+                      <template v-else> + ADD TO RFQ LIST </template>
+                    </button>
                   </div>
                 </div>
 
-                <!-- Product Information -->
+                <!-- Product Specifications -->
                 <div class="list-item-text" v-for="(specification, index) in product.specifications" :key="index">
                   <div>
                     <div>
@@ -168,11 +174,13 @@
                         </div>
 
                         <div class="plus_addBtn">
-                          <button
-                            type="button"
-                            :disabled="!variant.status || variant.stock_quantity <= 0"
-                            @click="addVariantToRFQ(variant)">
-                            + ADD
+                          <button type="button" :disabled="variantLoadingId === variant.id" @click.stop="addVariantToRFQ(variant)">
+                            <template v-if="variantLoadingId === variant.id">
+                              <CSpinner size="sm" class="me-1" />
+                              PLEASE WAIT
+                            </template>
+
+                            <template v-else> + ADD </template>
                           </button>
                         </div>
                       </div>
@@ -211,6 +219,7 @@
                 <div class="brand">
                   <h5>BRAND</h5>
                 </div>
+
                 <div class="norton">
                   <h5>{{ product.brand?.name || 'N/A' }}</h5>
                 </div>
@@ -233,9 +242,7 @@
       </div>
     </section>
 
-    <!-- ================================= -->
     <!-- YOU MAY ALSO NEED -->
-    <!-- ================================= -->
     <section v-if="similarProducts.length" class="needBox">
       <div class="container">
         <div class="Need_section">
@@ -275,65 +282,70 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, watch } from 'vue';
-import {
-  CRow,
-  CCol,
-  CCard,
-  CCardHeader,
-  CCardBody,
-  CForm,
-  CFormLabel,
-  CFormFeedback,
-  CButton,
-  CSpinner,
-  CTab,
-  CTabContent,
-  CTabList,
-  CTabPanel,
-  CTabs,
-} from '@coreui/vue';
+import { ref, computed, onMounted, watch, nextTick } from 'vue';
+import { CSpinner } from '@coreui/vue';
 import { useRoute } from 'vue-router';
+import { useToast } from 'vue-toastification';
+
 import api from '@/services/axios';
-import { loadingStore } from '@/services/loading';
 import { useCartStore } from '@/stores/cartStore';
 
-const { addToCart, cartState } = useCartStore();
+// =================================
+// INITIALIZATION
+// =================================
 
 const route = useRoute();
+const toast = useToast();
+
+const { addToCart } = useCartStore();
 
 // =================================
 // STATE
 // =================================
 
 const product = ref(null);
-const loading = computed(() => loadingStore.loading);
+
+const productLoading = ref(false);
 
 const error = ref('');
 
 const activeImage = ref('');
+
 const mainQuantity = ref(1);
 
 const variantQuantities = ref({});
+
+// Independent cart loading states
+const mainCartLoading = ref(false);
+const variantLoadingId = ref(null);
 
 // Similar Products
 const similarProducts = ref([]);
 const similarProductsLoading = ref(false);
 
 const fallbackImage = '/frontend-assets/image/flexcut.png';
-const handleAddToCart = async (product) => {
-  try {
-    const response = await addToCart({
-      product_id: product.id,
-      quantity: 4,
-      variant_id: product.variant_id,
-    });
 
-    toast.success(response.message || 'Product added to cart.');
-  } catch (error) {
-    toast.error(error.response?.data?.message || error.message || 'Unable to add product to cart.');
-  }
+// =================================
+// SCROLL POSITION PRESERVATION
+// =================================
+
+const getCurrentScrollPosition = () => {
+  return window.scrollY || window.pageYOffset || 0;
 };
+
+const restoreScrollPosition = async (scrollPosition) => {
+  await nextTick();
+
+  requestAnimationFrame(() => {
+    window.scrollTo(0, scrollPosition);
+
+    // Restore once more after the browser completes layout.
+    requestAnimationFrame(() => {
+      window.scrollTo(0, scrollPosition);
+    });
+  });
+};
+
 // =================================
 // PRODUCT IMAGES
 // =================================
@@ -379,6 +391,7 @@ const getProductDetail = async () => {
   }
 
   error.value = '';
+  productLoading.value = true;
 
   product.value = null;
   activeImage.value = '';
@@ -404,7 +417,6 @@ const getProductDetail = async () => {
 
       variantQuantities.value = quantities;
 
-      // Fetch Similar Products
       await getSimilarProducts(slug);
     } else {
       error.value = response.data?.message || 'Unable to fetch product details.';
@@ -414,11 +426,12 @@ const getProductDetail = async () => {
 
     error.value = err.response?.data?.message || 'Something went wrong while loading the product.';
   } finally {
+    productLoading.value = false;
   }
 };
 
 // =================================
-// FETCH SIMILAR PRODUCTS API
+// FETCH SIMILAR PRODUCTS
 // =================================
 
 const getSimilarProducts = async (slug) => {
@@ -436,10 +449,12 @@ const getSimilarProducts = async (slug) => {
       similarProducts.value = response.data?.data?.similar_products || [];
     } else {
       similarProducts.value = [];
+
       console.warn(response.data?.message || 'Similar products not found.');
     }
   } catch (err) {
     console.error('Similar products API error:', err);
+
     similarProducts.value = [];
   } finally {
     similarProductsLoading.value = false;
@@ -479,6 +494,87 @@ const changeVariantQuantity = (variantId, delta) => {
 };
 
 // =================================
+// VARIANT AVAILABILITY
+// =================================
+
+const isVariantAvailable = (variant) => {
+  return Boolean(variant.status) && Number(variant.stock_quantity) > 0;
+};
+
+// =================================
+// ADD MAIN PRODUCT TO RFQ
+// =================================
+
+const addMainProductToCart = async () => {
+  if (!product.value || mainCartLoading.value) return;
+
+  const firstVariant = product.value.variants?.[0] || null;
+
+  if (!firstVariant) {
+    toast.error('First variant is currently unavailable.');
+    return;
+  }
+
+  // Save current page scroll position.
+  const savedScrollPosition = getCurrentScrollPosition();
+
+  mainCartLoading.value = true;
+
+  try {
+    const response = await addToCart({
+      product_id: product.value.id,
+      quantity: mainQuantity.value,
+      variant_id: firstVariant.id,
+    });
+
+    toast.success(response?.message || 'Product added to RFQ list.');
+  } catch (err) {
+    console.error('Main product cart error:', err);
+
+    toast.error(err.response?.data?.message || err.message || 'Unable to add product to RFQ list.');
+  } finally {
+    mainCartLoading.value = false;
+
+    // Restore the previous scroll position.
+    await restoreScrollPosition(savedScrollPosition);
+  }
+};
+
+// =================================
+// ADD SELECTED VARIANT TO RFQ
+// =================================
+
+const addVariantToRFQ = async (variant) => {
+  if (!product.value || variantLoadingId.value !== null) return;
+
+  // Save current page scroll position.
+  const savedScrollPosition = getCurrentScrollPosition();
+
+  variantLoadingId.value = variant.id;
+
+  const quantity = variantQuantities.value[variant.id] || 1;
+
+  try {
+    const response = await addToCart({
+      product_id: product.value.id,
+      quantity: quantity,
+      variant_id: variant.id,
+    });
+
+    toast.success(response?.message || 'Variant added to RFQ list.');
+  } catch (err) {
+    console.error('Variant cart error:', err);
+
+    toast.error(err.response?.data?.message || err.message || 'Unable to add variant to RFQ list.');
+  } finally {
+    variantLoadingId.value = null;
+
+    // Restore the previous scroll position.
+    await restoreScrollPosition(savedScrollPosition);
+  }
+};
+
+// =================================
 // VARIANT ATTRIBUTE VALUE
 // =================================
 
@@ -486,26 +582,6 @@ const getVariantAttributeValue = (variant, attributeId) => {
   const attribute = variant.product_attributes?.find((item) => Number(item.product_attribute_id) === Number(attributeId));
 
   return attribute?.value || '-';
-};
-
-// =================================
-// ADD VARIANT TO RFQ
-// =================================
-
-const addVariantToRFQ = (variant) => {
-  if (!variant.status || variant.stock_quantity <= 0) {
-    return;
-  }
-
-  const quantity = variantQuantities.value[variant.id] || 1;
-
-  console.log('Add to RFQ:', {
-    product_id: product.value.id,
-    variant_id: variant.id,
-    sku: variant.sku,
-    quantity: quantity,
-    price: variant.price,
-  });
 };
 
 // =================================
@@ -529,3 +605,4 @@ watch(
   }
 );
 </script>
+```

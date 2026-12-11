@@ -7,6 +7,10 @@ import { useFormBuilder } from '@/form/useFormBuilder';
 import { useToast } from 'vue-toastification';
 import VerifyOtp from './VerifyOtp.vue';
 const toast = useToast();
+import { getRedirectUrl, clearRedirectUrl } from '../router/authRedirect.js'; // FORM
+import { useRouter } from 'vue-router';
+
+const router = useRouter();
 
 const btnLoading = ref(false);
 const submitted = ref(false);
@@ -220,6 +224,37 @@ const submitRegistration = async () => {
     btnLoading.value = false;
   }
 };
+const handleLoginSuccess = (result) => {
+  console.log(result);
+  const token = result.data?.token;
+  const user = result.data?.user;
+
+  if (!token) {
+    toast.error('Authentication token was not returned.');
+    return;
+  }
+
+  // Save authentication details
+  localStorage.setItem('auth_token', token);
+
+  if (user) {
+    localStorage.setItem('auth_user', JSON.stringify(user));
+  }
+
+  const redirectPath = getRedirectUrl();
+
+  clearRedirectUrl();
+
+  if (redirectPath) {
+    router.push(redirectPath);
+  } else {
+    router.push('/');
+  }
+
+  toast.success(result.message);
+
+  // Redirect after successful login
+};
 </script>
 
 <template>
@@ -431,5 +466,11 @@ const submitRegistration = async () => {
       </div>
     </section>
   </div>
-  <VerifyOtp v-else :user-id="otpUser.user_id" :email="otpUser.email" :otp-type="otpUser.otp_type" @back="otp_required = true" />
+  <VerifyOtp
+    v-else
+    :user-id="otpUser.user_id"
+    :email="otpUser.email"
+    :otp-type="otpUser.otp_type"
+    @back="otp_required = true"
+    @verified="handleLoginSuccess" />
 </template>
