@@ -382,8 +382,8 @@ onUnmounted(() => {
 .category-megamenu :deep(.p-megamenu-root-list) {
   display: flex;
   align-items: center;
-  justify-content: flex-start;
-  gap: 32px;
+  justify-content: center;
+  gap: 6px;
   padding: 0;
   margin: 0;
   list-style: none;

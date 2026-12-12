@@ -56,7 +56,10 @@ body :where(a) {
 header {
   border-bottom: 1px solid #e2e2e2;
 }
-
+header .tab{
+  padding: 15px 0px;
+  background: #f7f7f7;
+}
 .row {
   justify-content: space-between;
   align-items: center;
@@ -101,7 +104,7 @@ header {
 .logo-section {
   display: flex;
   align-items: center;
-  gap: 15px;
+  gap: 40px;
 }
 
 .logo-section nav > ul {
@@ -177,13 +180,13 @@ header {
   transform: translateY(-50%);
 }
 
-.Search-ber input {
+.contact-details .Search-ber input {
   width: 100%;
   padding: calc(var(--padding) - 8px) calc(var(--padding) - 4px);
   outline: none;
   border: 1px solid #e2e2e2;
   background-color: #efefef;
-  padding-left: calc(var(--padding) + 20px);
+  padding-left: 45px !important;
   font-family: var(--font-family-pragraph);
   font-weight: 400;
   color: #8c8c8c;
@@ -2221,7 +2224,7 @@ input:not([type='checkbox']) {
   color: #fff;
   font-family: var(--font-family-tittle);
   font-size: 48px;
-  font-weight: 900;
+  font-weight: 700;
   line-height: 1.25;
   margin: 0 0 16px;
 }
@@ -2247,14 +2250,13 @@ input:not([type='checkbox']) {
 .fast-banner .heroSecton_bt_n > a {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  min-height: 64px;
+  justify-content: center; 
   padding: 16px 30px;
   background: #d69e66;
   color: #fff;
   font-family: var(--font-family-pragraph);
-  font-size: 18px;
-  font-weight: 700;
+  font-size: 16px;
+  font-weight: 600;
   text-decoration: none;
   border-radius: 2px;
   transition: 0.3s ease;
@@ -2333,6 +2335,24 @@ input:not([type='checkbox']) {
   opacity: 1;
 }
 
+
+/* Hero banner height adjustment */
+.fast-banner .swiper-slide > div { 
+  height: 40vw;
+  display: flex;
+  align-items: center;
+}
+
+.fast-banner .heroSection_text {
+  padding-top: 45px;
+  padding-bottom: 45px;
+}
+
+/* Background image */
+.fast-banner .swiper-slide > div {
+  background-position: center center;
+  background-size: cover;
+}
 /* ==========================================
    RESPONSIVE
 ========================================== */
@@ -2382,24 +2402,7 @@ input:not([type='checkbox']) {
     bottom: 15px !important;
   }
 }
-/* Hero banner height adjustment */
-.fast-banner .swiper-slide > div {
-  min-height: 430px !important;
-  height: 430px;
-  display: flex;
-  align-items: center;
-}
 
-.fast-banner .heroSection_text {
-  padding-top: 45px;
-  padding-bottom: 45px;
-}
-
-/* Background image */
-.fast-banner .swiper-slide > div {
-  background-position: center center;
-  background-size: cover;
-}
 
 /* Tablet */
 @media (max-width: 991px) {
@@ -2523,12 +2526,15 @@ input:not([type='checkbox']) {
 }
 
 .category-megamenu .p-megamenu-item-link {
-  padding: 13px 18px;
-  white-space: nowrap;
-  color: #25364b;
+  padding: 8px 19px !important; 
+  color: var(--black);
   font-size: 16px;
   font-weight: 500;
-  border-radius: 8px;
+  border-radius: 0;
+  background-color: #fff;
+  min-width: 119px;
+  text-align: center;
+  justify-content: center;
 }
 
 /* Dropdown panel */
