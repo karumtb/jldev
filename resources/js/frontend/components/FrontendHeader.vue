@@ -254,7 +254,7 @@ onUnmounted(() => {
                 <div class="user_detail">
                   <!-- ACCOUNT -->
                   <router-link to="/create-account">
-                    <div>
+                    <div class="head-icon"> 
                       <svg fill="none" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
                         <path
                           d="M12 13C14.7614 13 17 10.7614 17 8C17 5.23858 14.7614 3 12 3C9.23858 3 7 5.23858 7 8C7 10.7614 9.23858 13 12 13Z"
@@ -272,14 +272,14 @@ onUnmounted(() => {
                       </svg>
                     </div>
 
-                    <div>
-                      <h6>ACCOUNT</h6>
+                    <div class="accnt-text">
+                      ACCOUNT
                     </div>
                   </router-link>
 
                   <!-- RFQ LIST -->
                   <router-link to="/rfq-list">
-                    <div>
+                    <div class="head-icon">
                       <svg fill="none" height="16" viewBox="0 0 18 16" width="18" xmlns="http://www.w3.org/2000/svg">
                         <path
                           d="M5.5 16C6.32843 16 7 15.3284 7 14.5C7 13.6716 6.32843 13 5.5 13C4.67157 13 4 13.6716 4 14.5C4 15.3284 4.67157 16 5.5 16Z"
@@ -298,8 +298,8 @@ onUnmounted(() => {
                       </svg>
                     </div>
 
-                    <div>
-                      <h6>RFQ LIST ({{ cartState.cartCount }})</h6>
+                    <div class="accnt-text">
+                      RFQ LIST ({{ cartState.cartCount }})
                     </div>
                   </router-link>
                 </div>
@@ -398,7 +398,7 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   text-decoration: none;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
   transition: all 0.2s ease;
 }

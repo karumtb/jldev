@@ -28,12 +28,8 @@
                     </component>
                     <p>{{ slide.description }}</p>
                     <div class="heroSecton_bt_n">
-                      <a :href="slide.primaryLink">
-                        {{ slide.primaryBtnText }}
-                      </a>
-                      <a :href="slide.secondaryLink">
-                        {{ slide.secondaryBtnText }}
-                      </a>
+                      <a :href="slide.primaryLink"> <i class="pi pi-globe"></i> {{ slide.primaryBtnText }} </a>
+                      <a :href="slide.secondaryLink"> <i class="pi pi-headphones"></i> {{ slide.secondaryBtnText }} </a>
                     </div>
                   </div>
                 </div>
@@ -72,8 +68,8 @@
                 <div>
                   <h3>{{ product.name }}</h3>
 
-                  <router-link :to="`/product/${product.slug}`">
-                    <CIcon :icon="cilCart" class="visit-product-icon" /> VISIT PRODUCT
+                  <router-link :to="`/product/${product.slug}`" class="theme-btn"
+                    ><span><i class="pi pi-shopping-bag"></i></span> VISIT PRODUCT
                   </router-link>
                 </div>
               </div>
@@ -91,29 +87,21 @@
     <!-- Buyer Section -->
     <section class="Buyer-us">
       <div class="container">
-        <div class="row">
+        <div class="row justify-content-center">
           <div class="col-xxl-6 col-xl-6 col-lg-6 col-md-12 col-sm-12">
             <div class="Buyer-us_text">
               <h6>WHY CONTRACTORS CHOOSE JL INDUSTRIAL SUPPLY</h6>
               <h2>Here's Why Buyers Switch To Us, And Why They Stay</h2>
             </div>
 
-            <div class="product-support">
+            <div class="product-support-home">
               <div>
-                <a class="flex" href="">
-                  <div class="round">
-                    <!-- Existing icon can be placed here -->
-                  </div>
-
-                  <div>
-                    <h5>Product Sourcing and technical support</h5>
-                  </div>
-                </a>
+                <a class="theme-btn" href=""> <i class="pi pi-headphones"></i> Product Sourcing and technical support </a>
               </div>
             </div>
           </div>
 
-          <div class="col-xxl-6 col-xl-6 col-lg-6 col-md-12 col-sm-12">
+          <div class="col-xxl-5 col-xl-6 col-lg-6 col-md-12 col-sm-12">
             <div class="buyer-img">
               <img alt="" src="/frontend-assets/image/gcm.jpg" />
             </div>
