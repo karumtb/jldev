@@ -8,10 +8,13 @@
         :modules="modules"
         :slides-per-view="1"
         :loop="true"
+        effect="fade"
+        :fade-effect="{ crossFade: true }"
+        :speed="3000"
         :pagination="{ clickable: true }"
         :navigation="true"
         :autoplay="{
-          delay: 5000,
+          delay: 2000,
           disableOnInteraction: false,
         }">
         <SwiperSlide v-for="(slide, index) in slides" :key="index">
@@ -23,14 +26,11 @@
                     <component :is="index === 0 ? 'h1' : 'h2'">
                       {{ slide.title }}
                     </component>
-
                     <p>{{ slide.description }}</p>
-
                     <div class="heroSecton_bt_n">
                       <a :href="slide.primaryLink">
                         {{ slide.primaryBtnText }}
                       </a>
-
                       <a :href="slide.secondaryLink">
                         {{ slide.secondaryBtnText }}
                       </a>
@@ -72,7 +72,9 @@
                 <div>
                   <h3>{{ product.name }}</h3>
 
-                  <router-link :to="`/product/${product.slug}`"> VISIT PRODUCT </router-link>
+                  <router-link :to="`/product/${product.slug}`">
+                    <CIcon :icon="cilCart" class="visit-product-icon" /> VISIT PRODUCT
+                  </router-link>
                 </div>
               </div>
             </div>
@@ -128,21 +130,23 @@
       </div>
 
       <div class="slideMain">
-        <marquee behavior="scroll" class="marque" direction="left" loop="infinite" scrollamount="4">
-          <div class="auto-slide">
-            <img alt="" src="/frontend-assets/image/WhatsApp.png" />
-            <img alt="" src="/frontend-assets/image/WhatsApp1.png" />
-            <img alt="" src="/frontend-assets/image/WhatsApp2.png" />
-            <img alt="" src="/frontend-assets/image/WhatsApp3.png" />
-            <img alt="" src="/frontend-assets/image/WhatsApp4.png" />
-            <img alt="" src="/frontend-assets/image/WhatsApp5.png" />
-            <img alt="" src="/frontend-assets/image/WhatsApp6.png" />
-            <img alt="" src="/frontend-assets/image/WhatsApp7.png" />
-            <img alt="" src="/frontend-assets/image/WhatsApp8.png" />
-            <img alt="" src="/frontend-assets/image/WhatsApp9.png" />
-            <img alt="" src="/frontend-assets/image/WhatsApp10.png" />
-          </div>
-        </marquee>
+        <Swiper
+          class="marquee-swiper"
+          :modules="marqueeModules"
+          :slides-per-view="'auto'"
+          :space-between="60"
+          :loop="true"
+          :speed="5000"
+          :allow-touch-move="false"
+          :autoplay="{
+            delay: 0,
+            disableOnInteraction: false,
+          }"
+          :free-mode="true">
+          <SwiperSlide v-for="(logo, index) in brandLogos" :key="index">
+            <img :src="logo" alt="Brand logo" />
+          </SwiperSlide>
+        </Swiper>
       </div>
     </section>
   </div>
@@ -152,18 +156,32 @@
 import { ref, onMounted, computed } from 'vue';
 
 import { Swiper, SwiperSlide } from 'swiper/vue';
-import { Navigation, Pagination, Autoplay } from 'swiper/modules';
+import { Pagination, Navigation, Autoplay, EffectFade } from 'swiper/modules';
 import { loadingStore } from '@/services/loading';
+import {
+  cilPlus,
+  cilTrash,
+  cilPencil,
+  cilSave,
+  cilX,
+  cilCloudUpload,
+  cilImage,
+  cilSearch,
+  cilReload,
+  cilDelete,
+  cilCart,
+} from '@coreui/icons';
 
 import 'swiper/css';
 import 'swiper/css/navigation';
 import 'swiper/css/pagination';
+import 'swiper/css/effect-fade';
 
 // Existing Axios instance
 import api from '@/services/axios';
 
 // Swiper modules
-const modules = [Navigation, Pagination, Autoplay];
+const modules = [Pagination, Autoplay, EffectFade];
 
 // Product data
 const products = ref([]);
@@ -201,7 +219,21 @@ const handleProductImageError = (event) => {
 onMounted(() => {
   getHomeProducts();
 });
+const marqueeModules = [Autoplay];
 
+const brandLogos = [
+  '/frontend-assets/image/WhatsApp.png',
+  '/frontend-assets/image/WhatsApp1.png',
+  '/frontend-assets/image/WhatsApp2.png',
+  '/frontend-assets/image/WhatsApp3.png',
+  '/frontend-assets/image/WhatsApp4.png',
+  '/frontend-assets/image/WhatsApp5.png',
+  '/frontend-assets/image/WhatsApp6.png',
+  '/frontend-assets/image/WhatsApp7.png',
+  '/frontend-assets/image/WhatsApp8.png',
+  '/frontend-assets/image/WhatsApp9.png',
+  '/frontend-assets/image/WhatsApp10.png',
+];
 // Hero slider data
 const slides = ref([
   {
