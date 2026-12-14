@@ -451,7 +451,7 @@ onUnmounted(() => {
   width: 100%;
   min-width: 0 !important;
   padding: 0 !important;
-  margin: 0 !important;
+  margin: 0 0 10px !important;
   list-style: none !important;
 }
 
@@ -501,11 +501,7 @@ onUnmounted(() => {
 .category-megamenu :deep(.p-submenu-icon) {
   font-size: 11px;
 }
-
-/* Active category */
-.category-megamenu :deep(.is-active) {
-  font-weight: 600 !important;
-}
+ 
 
 /* ================================
    RESPONSIVE

@@ -38,7 +38,7 @@
         <!-- Error -->
         <div v-else-if="error" class="text-center py-5">
           <p>{{ error }}</p>
-          <button type="button" class="btn btn-primary" @click="getCart">Retry</button>
+          <button type="button" class="theme-btn" @click="getCart">Retry</button>
         </div>
 
         <!-- Cart Content -->
@@ -51,7 +51,7 @@
                 <h3>Your RFQ list is empty</h3>
                 <p>You haven't added any products yet.</p>
 
-                <router-link to="/" class="btn btn-primary"> Continue Shopping </router-link>
+                <router-link to="/" class="theme-btn"> Continue Shopping </router-link>
               </div>
 
               <!-- Cart Products -->

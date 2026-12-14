@@ -178,7 +178,7 @@ const handleOtpVerified = async () => {
 
 <template>
   <div class="frontend-page frontend-sign-in" v-if="!otp_required">
-    <section class="sign-in_section">
+    <section class="sign-in_section pb-0">
       <div class="container">
         <div class="row sign-in_middel">
           <div class="col-xxl-6 col-xl-6 col-lg-8 col-md-12 col-sm-12">

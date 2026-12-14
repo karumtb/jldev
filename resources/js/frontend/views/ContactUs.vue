@@ -6,20 +6,20 @@
           <div class="Abrasives-link">
             <router-link class="active" to="/">Home</router-link>/
             <router-link class="active" to="/contact-us">Contact Us</router-link>
-          </div>
-          <div class="get-touch">
-            <span>GET IN TOUCH</span>
-          </div>
-          <div class="Abrasives_titel">
-            <h2>Talk To A Real Person, Not A Ticket Queue.</h2>
-            <p>Call the floor directly, email us, or send an RFQ — whatever's fastest for you.</p>
-          </div>
+          </div> 
         </div>
-      </div>
-      <div class="line-draw"></div>
+      </div> 
       <div class="container">
         <div class="row slide-start">
           <div class="col-xxl-8 col-xl-8 col-lg-8 col-md-12 col-sm-12">
+          <div class="get-touch-box">
+            <div class="get-touch">
+              <span>GET IN TOUCH</span>
+            </div>
+            <div class="Abrasives_titel mb-4">
+              <h2>Talk To A Real Person, Not A Ticket Queue.</h2>
+              <p>Call the floor directly, email us, or send an RFQ — whatever's fastest for you.</p>
+            </div>
             <form action="" class="message-box">
               <div class="row contact-section_gap">
                 <div class="col-xxl-6 col-xl-6 col-lg-6 col-md-6 col-sm-6">
@@ -63,6 +63,7 @@
                 </div>
               </div>
             </form>
+          </div>
           </div>
           <div class="col-xxl-4 col-xl-4 col-lg-4 col-md-12 col-sm-12">
             <div class="row salesReport_box-gap">

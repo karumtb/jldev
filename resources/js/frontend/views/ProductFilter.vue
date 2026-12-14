@@ -34,7 +34,7 @@
         </div>
       </div>
 
-      <div v-if="attributes.length === 0" class="no-filters">No filters available.</div>
+      <div v-if="attributes.length === 0" class="no-filters mt-4">No filters available.</div>
     </template>
   </div>
 </template>

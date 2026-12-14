@@ -1,6 +1,5 @@
 <template>
-  <div class="frontend-page frontend-productlist">
-    <main>
+  <div class="frontend-page frontend-productlist"> 
       <div class="container">
         <!-- PAGE HEADER -->
         <div class="row arcive">
@@ -21,7 +20,7 @@
 
         <div class="row slide-start">
           <!-- FILTER SIDEBAR -->
-          <div class="col-xxl-2 col-xl-2 col-lg-3 col-md-12">
+          <div class="col-xxl-2 col-xl-2 col-lg-3 col-md-12 sticky_filter_box">
             <ProductFilter
               :selected-category="selectedCategory"
               :selected-brand="selectedBrand"
@@ -50,7 +49,7 @@
 
             <!-- PRODUCTS -->
             <div v-else class="row product-grid">
-              <div v-for="product in products" :key="product.id" class="col-xxl-3 col-xl-3 col-lg-4 col-md-6 col-sm-6 mb-4">
+              <div v-for="product in products" :key="product.id" class="col-xxl-3 col-xl-3 col-lg-4 col-md-6 col-sm-6">
                 <div class="waterParent-box">
                   <router-link :to="`/product/${product.slug}`" class="product-image-link">
                     <div class="image-content-box">
@@ -68,8 +67,9 @@
                     <h2>
                       {{ formatProductName(product.slug) }}
                     </h2>
-
-                    <router-link :to="`/product/${product.slug}`"> VIEW PRODUCT </router-link>
+                    <div class="image-textbox-btnwrap">
+                    <router-link :to="`/product/${product.slug}`" class="theme-btn"> <span><i class="pi pi-shopping-bag"></i></span> VISIT PRODUCT</router-link>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -81,8 +81,7 @@
             </div>
           </div>
         </div>
-      </div>
-    </main>
+      </div> 
   </div>
 </template>
 

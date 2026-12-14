@@ -8,7 +8,7 @@
       <!-- Error -->
       <div v-else-if="error" class="text-center py-5">
         <p>{{ error }}</p>
-        <button type="button" class="btn btn-primary" @click="getProductDetail">Retry</button>
+        <button type="button" class="theme-btn" @click="getProductDetail">Retry</button>
       </div>
 
       <template v-else-if="product">
@@ -53,7 +53,7 @@
               <div class="product-detail-box">
                 <h6>{{ product.brand?.name || 'N/A' }}</h6>
 
-                <h2>{{ product.name }}</h2>
+                <h1>{{ product.name }}</h1>
 
                 <div class="instockBox">
                   <div>
@@ -106,9 +106,9 @@
                 </div>
 
                 <!-- Product Specifications -->
-                <div class="list-item-text" v-for="(specification, index) in product.specifications" :key="index">
-                  <div>
-                    <div>
+                <div class="list-item-text">
+                  <div v-for="(specification, index) in product.specifications" :key="index">
+                    <div class="tick-round">
                       <svg fill="none" height="8" viewBox="0 0 10 8" width="10" xmlns="http://www.w3.org/2000/svg">
                         <path
                           d="M-0.000133097 3.92861L1.30171 2.62215L3.43914 4.72265L8.18026 -1.10269e-05L9.49134 1.30645L3.43914 7.32634L-0.000133097 3.92861Z"
@@ -129,15 +129,15 @@
     </div>
 
     <!-- Available Variants -->
-    <div v-if="product && product.variants?.length" class="tabel">
+    <div v-if="product && product.variants?.length" class="tabel pt-0">
       <div class="container">
         <div class="tabel_text">
           <h6>AVAILABLE VARIANTS</h6>
           <h3>Choose Your Options & Quantity</h3>
         </div>
 
-        <div class="row">
-          <div class="col-xxl-8 col-xl-10 col-lg-12 col-md-12 col-sm-12">
+        <div class="row justify-content-center">
+          <div class="col-xxl-12 col-xl-12 col-lg-12 col-md-12 col-sm-12">
             <div class="tabel-formate">
               <table>
                 <thead>
@@ -248,11 +248,11 @@
         <div class="Need_section">
           <h2>You May Also Need</h2>
 
-          <div class="row">
+          <div class="row product-grid">
             <div v-for="similar in similarProducts" :key="similar.id" class="col-xxl-2 col-xl-2 col-lg-2 col-md-6 col-sm-6">
               <div class="waterParent-box">
                 <div class="image-content-box">
-                  <router-link :to="`/product/${similar.slug}`">
+                  <router-link :to="`/product/${similar.slug}`" class="image-content-box">
                     <img
                       :src="similar.featured_image || fallbackImage"
                       :alt="similar.name"
@@ -270,7 +270,7 @@
                     {{ similar.name }}
                   </h2>
 
-                  <router-link :to="`/product/${similar.slug}`"> VIEW PRODUCT </router-link>
+                  <router-link :to="`/product/${similar.slug}`" class="theme-btn"> <span><i class="pi pi-shopping-bag"></i></span> VIEW PRODUCT</router-link>
                 </div>
               </div>
             </div>

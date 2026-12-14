@@ -259,7 +259,7 @@ const handleLoginSuccess = (result) => {
 
 <template>
   <div class="frontend-page frontend-createaccount" v-if="!otp_required">
-    <section class="create-an-account">
+    <section class="create-an-account pb-0">
       <div class="container">
         <div class="row sign-in_middel">
           <div class="col-xxl-6 col-xl-6 col-lg-8 col-md-12 col-sm-12">
