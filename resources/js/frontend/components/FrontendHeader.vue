@@ -232,7 +232,7 @@ onUnmounted(() => {
           </div>
 
           <!-- SEARCH AND USER DETAILS -->
-          <div class="col-xxl-9 col-xl-9 col-lg-9">
+          <div class="col-xxl-9 col-xl-9 col-lg-9 d-lg-block d-none">
             <div class="user-section">
               <!-- SEARCH -->
               <div class="contact-details">
@@ -311,9 +311,85 @@ onUnmounted(() => {
     </div>
 
     <!-- MEGA MENU -->
-    <div class="tab">
+    <div class="tab megamenu-wrp">
       <div class="container">
         <div class="row">
+
+
+          <div class="user-section">
+              <!-- SEARCH -->
+              <div class="contact-details">
+                <form class="Search-ber" @submit.prevent>
+                  <svg fill="none" height="18" viewBox="0 0 18 18" width="18" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                      clip-rule="evenodd"
+                      d="M7.87501 1.5C6.85845 1.50009 5.85666 1.74327 4.9532 2.20927C4.04974 2.67527 3.27083 3.35056 2.68143 4.17882C2.09204 5.00707 1.70926 5.96426 1.56504 6.97053C1.42081 7.97681 1.51932 9.00298 1.85234 9.96344C2.18536 10.9239 2.74324 11.7908 3.47943 12.4918C4.21563 13.1928 5.10879 13.7076 6.08439 13.9932C7.06 14.2788 8.08976 14.327 9.08777 14.1337C10.0858 13.9404 11.0231 13.5112 11.8215 12.882L14.5605 15.621C14.702 15.7576 14.8914 15.8332 15.0881 15.8315C15.2847 15.8298 15.4728 15.7509 15.6119 15.6119C15.7509 15.4728 15.8298 15.2847 15.8315 15.0881C15.8332 14.8914 15.7576 14.702 15.621 14.5605L12.882 11.8215C13.623 10.8815 14.0844 9.7518 14.2133 8.56179C14.3423 7.37179 14.1336 6.16952 13.6112 5.09257C13.0887 4.01562 12.2737 3.10752 11.2592 2.47217C10.2448 1.83683 9.07198 1.49992 7.87501 1.5ZM3.00001 7.875C3.00001 6.58207 3.51362 5.34209 4.42786 4.42785C5.3421 3.51361 6.58208 3 7.87501 3C9.16794 3 10.4079 3.51361 11.3222 4.42785C12.2364 5.34209 12.75 6.58207 12.75 7.875C12.75 9.16793 12.2364 10.4079 11.3222 11.3221C10.4079 12.2364 9.16794 12.75 7.87501 12.75C6.58208 12.75 5.3421 12.2364 4.42786 12.2364C3.51362 12.4079 3.00001 7.875 3.00001 7.875Z"
+                      fill="#8C8C8C"
+                      fill-rule="evenodd"></path>
+                  </svg>
+
+                  <input placeholder="Search by part #, brand, or keyword" type="text" />
+                </form>
+              </div>
+
+              <!-- ACCOUNT AND RFQ -->
+              <div class="user_details">
+                <div class="user_detail">
+                  <!-- ACCOUNT -->
+                  <router-link to="/create-account">
+                    <div class="head-icon"> 
+                      <svg fill="none" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+                        <path
+                          d="M12 13C14.7614 13 17 10.7614 17 8C17 5.23858 14.7614 3 12 3C9.23858 3 7 5.23858 7 8C7 10.7614 9.23858 13 12 13Z"
+                          stroke="#1F1F1F"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"></path>
+
+                        <path
+                          d="M20 21C20 18.8783 19.1571 16.8434 17.6569 15.3431C16.1566 13.8429 14.1217 13 12 13C9.87827 13 7.84344 13.8429 6.34315 15.3431C4.84285 16.8434 4 18.8783 4 21"
+                          stroke="#1F1F1F"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"></path>
+                      </svg>
+                    </div>
+
+                    <div class="accnt-text">
+                      ACCOUNT
+                    </div>
+                  </router-link>
+
+                  <!-- RFQ LIST -->
+                  <router-link to="/rfq-list">
+                    <div class="head-icon">
+                      <svg fill="none" height="16" viewBox="0 0 18 16" width="18" xmlns="http://www.w3.org/2000/svg">
+                        <path
+                          d="M5.5 16C6.32843 16 7 15.3284 7 14.5C7 13.6716 6.32843 13 5.5 13C4.67157 13 4 13.6716 4 14.5C4 15.3284 4.67157 16 5.5 16Z"
+                          fill="#1F1F1F"></path>
+
+                        <path
+                          d="M14.5 16C15.3284 16 16 15.3284 16 14.5C16 13.6716 15.3284 13 14.5 13C13.6716 13 13 13.6716 13 14.5Z"
+                          fill="#1F1F1F"></path>
+
+                        <path
+                          d="M1 1H3L3.6 4M3.6 4L5 11H15L17 4H3.6Z"
+                          stroke="#1F1F1F"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"></path>
+                      </svg>
+                    </div>
+
+                    <div class="accnt-text">
+                      RFQ LIST ({{ cartState.cartCount }})
+                    </div>
+                  </router-link>
+                </div>
+              </div>
+            </div>
+
+
           <MegaMenu :model="items" orientation="horizontal" class="category-megamenu">
             <template #item="{ item, hasSubmenu, root }">
               <a v-if="root && hasSubmenu" class="p-megamenu-item-link">
@@ -333,7 +409,7 @@ onUnmounted(() => {
                 {{ item.label }}
               </router-link>
             </template>
-          </MegaMenu>
+          </MegaMenu> 
         </div>
       </div>
     </div>

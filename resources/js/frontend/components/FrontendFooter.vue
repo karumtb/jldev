@@ -13,7 +13,7 @@
               </p>
             </div>
           </div>
-          <div class="col-xxl-2 col-xl-2 col-lg-2 col-md-6 col-sm-12">
+          <div class="col-xxl-2 col-xl-2 col-lg-3 col-md-6 col-sm-4">
             <div class="footerText_section">
               <h3>SHOP</h3>
               <ul>
@@ -24,7 +24,7 @@
               </ul>
             </div>
           </div>
-          <div class="col-xxl-2 col-xl-2 col-lg-2 col-md-6 col-sm-12">
+          <div class="col-xxl-2 col-xl-2 col-lg-2 col-md-6 col-sm-4">
             <div class="footerText_section">
               <h3>ACCOUNT</h3>
               <ul>
@@ -35,7 +35,7 @@
               </ul>
             </div>
           </div>
-          <div class="col-xxl-2 col-xl-2 col-lg-2 col-md-6 col-sm-12">
+          <div class="col-xxl-2 col-xl-2 col-lg-3 col-md-6 col-sm-4">
             <div class="footerText_section">
               <h3>COMPANY</h3>
               <ul>

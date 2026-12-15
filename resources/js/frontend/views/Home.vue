@@ -51,7 +51,7 @@
           </div>
         </div>
 
-        <div class="row margin-bottom">
+        <div class="row gy-4 gx-3">
           <!-- Loading -->
           <div v-if="loading" class="col-12 text-center py-5">
             <p>Loading products...</p>
@@ -111,7 +111,7 @@
     </section>
 
     <!-- Brand Slider -->
-    <section class="brand-slider">
+    <section class="brand-slider pb-0">
       <div class="brand-text">
         <h6>OUR PARTNERS</h6>
         <h2>Brands We Have Worked With</h2>
