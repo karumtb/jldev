@@ -229,9 +229,7 @@
     -webkit-overflow-scrolling: touch;
     border-radius: 12px;
   }
-  .Need_section > .row {
-    row-gap: 30px;
-  }
+   
   .tabel-formate::-webkit-scrollbar {
     height: 5px;
   }
@@ -324,9 +322,7 @@
   .flex > div > h5 {
     font-size: 1em;
   }
-  .Need_section > .row {
-    row-gap: 30px;
-  }
+  
   .brand-slider,
   .meet-team,
   .our_section {
@@ -457,6 +453,13 @@
     width: 18px;
     height: 18px;
   }
+   .image-textbox h2 { 
+      height: 44px;
+      min-height: 44px;
+      max-height: 44px; 
+  }
+  .Abrasives-link{flex-wrap: wrap;}
+  .contact_support_text{padding:0 15px;}
 }
 
 @media (max-width: 991px) {
@@ -656,9 +659,7 @@
     -webkit-overflow-scrolling: touch;
     border-radius: 12px;
   }
-  .Need_section > .row {
-    row-gap: 30px;
-  }
+   
   .tabel-formate::-webkit-scrollbar {
     height: 5px;
   }
@@ -714,6 +715,20 @@
   .sticky_filter_box{
     position: static;
   }
+   .image-content-box {
+    height: 210px;
+  }
+
+  .waterParent-box {
+    min-height: auto;
+  }
+  .product-detail-box > h1 {
+    font-size: 24px;
+  }
+  .show-productImg{height: auto;}
+  .show-productImg > img{height: 320px;}
+
+ 
 }
 @media (max-width: 767px) {
   .container,
@@ -854,9 +869,7 @@
   .browsing_btn > div > a {
     font-size: 12px;
   }
-  .Need_section > .row {
-    row-gap: 20px;
-  }
+ 
   .Abrasives_titel > p {
     margin-bottom: 12px;
   }
@@ -1233,17 +1246,18 @@
   .description-box {
     padding: 60px 0px;
   }
+  .contact-section{
+    padding-top: 0;
+  }
+  .Abrasives_text_box{
+    margin-bottom: 0;
+  }
   .thumbel-one,
   .thumbel-two {
     width: 70px;
     height: 70px;
   }
-  .Need_section > .row > .col-lg-2 {
-    width: 100%;
-  }
-  .Need_section > .row {
-    gap: 20px;
-  }
+  
   .Buyer-us > .container > .row {
     gap: 30px;
   }
@@ -1407,6 +1421,12 @@
    .footerText_section > ul { 
       column-count: 3;
   }
+  .p-megamenu-mobile .p-megamenu-button{
+    margin-right: 5px;
+  }
+  .user-section {
+      padding: 0 50px 0 5px;
+  }
 }
 @media (max-width: 479px) {
   .helpBox,
@@ -1415,7 +1435,7 @@
     justify-content: center;
     align-items: center;
     flex-wrap: wrap;
-    gap: 12px;
+    gap: 5px;
     text-align: center;
   }
   .pagination-wrapper {
@@ -1600,8 +1620,7 @@
     width: 20px;
     height: 20px;
   }
-  .margin-bottom,
-  .Need_section > .row {
+  .margin-bottom{
     gap: 20px;
   }
   .product-show {
@@ -1770,5 +1789,23 @@
   }
   .megamenu-wrp .user-section { 
       padding: 0 10px;
+  }
+  .frontend-productdetail .add-list_btn button{padding: 10px;}
+  .fast-banner .swiper-pagination {
+    left: 0 !important; 
+    justify-content: center;
+    width: 100% !important;
+  }
+  .top-header .helpBox > div:not(:first-child){
+    display: none;
+  }
+  .theme-btn {
+    text-align: left;
+  }
+  .contact_support{
+    padding: 50px 0;
+  }
+  .meet-imgBox > div > img { 
+      height: 84vw; 
   }
 }

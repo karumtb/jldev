@@ -112,17 +112,18 @@
 
     <!-- Brand Slider -->
     <section class="brand-slider pb-0">
-      <div class="brand-text">
-        <h6>OUR PARTNERS</h6>
-        <h2>Brands We Have Worked With</h2>
+      <div class="container">
+        <div class="brand-text">
+          <h6>OUR PARTNERS</h6>
+          <h2>Brands We Have Worked With</h2>
+        </div>
       </div>
-
       <div class="slideMain">
         <Swiper
           class="marquee-swiper"
           :modules="marqueeModules"
           :slides-per-view="'auto'"
-          :space-between="60"
+          :space-between="20"
           :loop="true"
           :speed="5000"
           :allow-touch-move="false"
@@ -210,7 +211,7 @@ onMounted(() => {
 const marqueeModules = [Autoplay];
 
 const brandLogos = [
-  '/frontend-assets/image/WhatsApp.png',
+  '/frontend-assets/image/WhatsApp6.png',
   '/frontend-assets/image/WhatsApp1.png',
   '/frontend-assets/image/WhatsApp2.png',
   '/frontend-assets/image/WhatsApp3.png',
