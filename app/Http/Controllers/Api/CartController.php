@@ -275,7 +275,8 @@ class CartController extends Controller
      */
     private function cartOwner(Request $request): array
     {
-        $user = Auth::guard('sanctum')->user();
+        $user =  $user = $request->user('sanctum');
+
 
         if ($user) {
             return [

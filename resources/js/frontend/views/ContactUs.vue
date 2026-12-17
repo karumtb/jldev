@@ -2,7 +2,7 @@
   <div class="frontend-page frontend-contactus">
     <section class="contact-section">
       <div class="container">
-        <div class="Abrasives_text_box arcive">
+        <div class="Abrasives_text_box arcive mb-0">
           <div class="Abrasives-link">
             <router-link class="active" to="/">Home</router-link>/
             <router-link class="active" to="/contact-us">Contact Us</router-link>

@@ -20,7 +20,7 @@ api.interceptors.request.use(
       loadingStore.start();
     }
 
-    const token = localStorage.getItem('token');
+    const token = localStorage.getItem('auth_token');
 
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;

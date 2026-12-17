@@ -1,12 +1,14 @@
 <script setup>
 import { ref } from 'vue';
 import { CFormFeedback, CSpinner } from '@coreui/vue';
+import { useRouter } from 'vue-router';
 
 import api from '@/services/axios';
 import { useFormBuilder } from '@/form/useFormBuilder';
 import { useToast } from 'vue-toastification';
 import VerifyOtp from './VerifyOtp.vue';
-import { useRouter } from 'vue-router';
+
+import { getRedirectUrl, clearRedirectUrl } from '../router/authRedirect.js';
 
 const toast = useToast();
 const router = useRouter();
@@ -15,8 +17,10 @@ const btnLoading = ref(false);
 const submitted = ref(false);
 const otp_required = ref(false);
 const otpUser = ref(null);
-import { getRedirectUrl, clearRedirectUrl } from '../router/authRedirect.js'; // FORM
-// --------------------------------------------------
+
+// =================================
+// FORM BUILDER
+// =================================
 
 const { form, errors, validate, validateField, isInvalid } = useFormBuilder({
   email: {
@@ -36,19 +40,18 @@ const { form, errors, validate, validateField, isInvalid } = useFormBuilder({
   },
 });
 
-// --------------------------------------------------
+// =================================
 // FORM VALIDATION
-// --------------------------------------------------
+// =================================
 
 const validateLoginForm = () => {
   submitted.value = true;
-
   return validate();
 };
 
-// --------------------------------------------------
+// =================================
 // LOGIN
-// --------------------------------------------------
+// =================================
 
 const submitLogin = async () => {
   if (btnLoading.value) return;
@@ -69,6 +72,8 @@ const submitLogin = async () => {
 
     if (response.data.status) {
       handleLoginSuccess(response.data);
+    } else {
+      toast.error(response.data.message || 'Unable to login.');
     }
   } catch (error) {
     console.error('Login Error:', error);
@@ -76,9 +81,9 @@ const submitLogin = async () => {
     const response = error.response;
     const result = response?.data || {};
 
-    // ----------------------------------------------
+    // =================================
     // OTP REQUIRED
-    // ----------------------------------------------
+    // =================================
 
     if (result.otp_required === true) {
       const userId = result.user_id || result.data?.user_id || result.data?.user?.id;
@@ -101,9 +106,9 @@ const submitLogin = async () => {
       return;
     }
 
-    // ----------------------------------------------
+    // =================================
     // VALIDATION ERRORS
-    // ----------------------------------------------
+    // =================================
 
     if (response?.status === 422) {
       const validationErrors = result.errors || {};
@@ -128,13 +133,13 @@ const submitLogin = async () => {
   }
 };
 
-// --------------------------------------------------
+// =================================
 // LOGIN SUCCESS
-// --------------------------------------------------
+// =================================
 
 const handleLoginSuccess = (result) => {
-  const token = result.data?.token;
-  const user = result.data?.user;
+  const token = result?.data?.token;
+  const user = result?.data?.user;
 
   if (!token) {
     toast.error('Authentication token was not returned.');
@@ -142,37 +147,35 @@ const handleLoginSuccess = (result) => {
   }
 
   // Save authentication details
+  // This is authentication storage, not redirect storage.
   localStorage.setItem('auth_token', token);
 
   if (user) {
     localStorage.setItem('auth_user', JSON.stringify(user));
   }
 
+  // Get original requested page
   const redirectPath = getRedirectUrl();
-  console.log(redirectPath);
 
+  // Clear module variable after retrieving
   clearRedirectUrl();
-
-  if (redirectPath) {
-    router.push(redirectPath);
-  } else {
-    router.push('/');
-  }
 
   toast.success(result.message || 'Login successful.');
 
-  // Redirect after successful login
+  // Redirect to original page
+  router.replace(redirectPath || '/');
 };
 
-// --------------------------------------------------
+// =================================
 // OTP VERIFIED
-// --------------------------------------------------
+// =================================
 
-const handleOtpVerified = async () => {
+const handleOtpVerified = (result) => {
   otp_required.value = false;
 
-  // Retry login after OTP verification
-  await submitLogin();
+  // OTP component should emit the complete
+  // successful login response containing data.token
+  handleLoginSuccess(result);
 };
 </script>
 
@@ -192,7 +195,7 @@ const handleOtpVerified = async () => {
 
                 <!-- EMAIL -->
                 <div>
-                  <label for="email-address">EMAIL ADDRESS</label>
+                  <label for="email-address"> EMAIL ADDRESS </label>
 
                   <input
                     id="email-address"
@@ -213,7 +216,7 @@ const handleOtpVerified = async () => {
 
                 <!-- PASSWORD -->
                 <div>
-                  <label for="password">PASSWORD</label>
+                  <label for="password"> PASSWORD </label>
 
                   <input
                     id="password"
@@ -267,6 +270,6 @@ const handleOtpVerified = async () => {
     :user-id="otpUser.user_id"
     :email="otpUser.email"
     :otp-type="otpUser.otp_type"
-    @verified="handleLoginSuccess"
+    @verified="handleOtpVerified"
     @back="otp_required = false" />
 </template>

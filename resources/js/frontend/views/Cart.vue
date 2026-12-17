@@ -91,16 +91,18 @@
                         <button
                           type="button"
                           class="decrement"
-                          :disabled="isUpdating(product.id) || product.quantity <= 1"
+                          :disabled="isUpdating(product.id) || isRemoving(product.id) || product.quantity <= 1"
                           @click="changeQuantity(product, -1)">
                           -
                         </button>
 
-                        <span>
-                          {{ product.quantity }}
-                        </span>
+                        <span>{{ product.quantity }}</span>
 
-                        <button type="button" class="increment" :disabled="isUpdating(product.id)" @click="changeQuantity(product, 1)">
+                        <button
+                          type="button"
+                          class="increment"
+                          :disabled="isUpdating(product.id) || isRemoving(product.id)"
+                          @click="changeQuantity(product, 1)">
                           +
                         </button>
                       </div>
@@ -110,8 +112,8 @@
                       <button
                         type="button"
                         class="click_crose close-btn"
-                        :disabled="isRemoving(product.id)"
-                        :title="'Remove product'"
+                        :disabled="isRemoving(product.id) || isUpdating(product.id)"
+                        title="Remove product"
                         @click="removeProduct(product)">
                         <CSpinner v-if="isRemoving(product.id)" size="sm" />
                       </button>
@@ -161,8 +163,9 @@
                 <p>Pricing isn't shown online — submit this list and we'll email a formal estimate with your account pricing.</p>
               </div>
 
+              <!-- Request Estimate -->
               <div class="request_btn">
-                <router-link :to="{ name: 'frontend-checkout' }">REQUEST ESTIMATE → </router-link>
+                <button type="button" @click="submitEstimate" :disabled="estimateLoading">REQUEST ESTIMATE →</button>
               </div>
 
               <div class="browsing_btn">
@@ -196,18 +199,19 @@
         <div class="account_detailesBox metadata-gap">
           <label for="email-send">EMAIL ADDRESS</label>
 
-          <input type="email" placeholder="" id="email-send" v-model="estimate.email" name="email" required />
+          <input type="email" placeholder="" id="email-send" v-model.trim="estimate.email" name="email" required />
         </div>
 
         <div class="account_detailesBox metadata-gap">
           <label for="optional">COMPANY NAME (OPTIONAL)</label>
 
-          <input type="text" placeholder="" id="optional" v-model="estimate.company_name" name="company_name" />
+          <input type="text" placeholder="" id="optional" v-model.trim="estimate.company_name" name="company_name" />
         </div>
 
         <div class="estimate">
           <button type="submit" :disabled="estimateLoading">
             <CSpinner v-if="estimateLoading" size="sm" class="me-1" />
+
             {{ estimateLoading ? 'PLEASE WAIT' : 'SEND MY ESTIMATE' }}
           </button>
         </div>
@@ -229,18 +233,24 @@
     </section>
   </div>
 </template>
+
 <script setup>
 import { ref, computed, reactive, onMounted } from 'vue';
 import { CSpinner } from '@coreui/vue';
 import { useToast } from 'vue-toastification';
+import { useRouter } from 'vue-router';
 
+import api from '@/services/axios';
 import { useCartStore } from '@/stores/cartStore';
+
+import { setRedirectUrl } from '../router/authRedirect.js';
 
 // =================================
 // INITIALIZATION
 // =================================
 
 const toast = useToast();
+const router = useRouter();
 
 const { cartState, fetchCart, removeFromCart, addToCart } = useCartStore();
 
@@ -265,21 +275,26 @@ const estimate = reactive({
 });
 
 // =================================
-// GLOBAL CART PRODUCTS
+// CART PRODUCTS
 // =================================
 
-const products = computed(() => cartState.cartItems);
-
-// =================================
-// TOTAL UNITS
-// =================================
+const products = computed(() => cartState.cartItems || []);
 
 const totalUnits = computed(() => {
   return products.value.reduce((total, product) => total + Number(product.quantity || 0), 0);
 });
 
 // =================================
+// AUTHENTICATION
+// =================================
+
+const isLoggedIn = () => {
+  return !!localStorage.getItem('auth_token');
+};
+
+// =================================
 // GET CART
+// Guest users can also access cart
 // =================================
 
 const getCart = async () => {
@@ -297,6 +312,33 @@ const getCart = async () => {
   } finally {
     loading.value = false;
   }
+};
+
+// =================================
+// REQUEST ESTIMATE BUTTON
+// Login required only on button click
+// =================================
+
+const requestEstimate = () => {
+  if (!products.value.length) {
+    toast.error('Your RFQ list is empty.');
+    return;
+  }
+
+  // Guest user
+  if (!isLoggedIn()) {
+    // Save current page in existing module variable
+    setRedirectUrl('/cart');
+
+    // Redirect to login
+    router.push('/sign-in');
+
+    return;
+  }
+
+  // Logged-in user
+  // Open existing estimate popup
+  showEstimatePopup.value = true;
 };
 
 // =================================
@@ -340,11 +382,6 @@ const changeQuantity = async (cartItem, delta) => {
   updatingIds.value.push(cartItem.id);
 
   try {
-    /*
-      This assumes /cart/add updates the existing
-      product quantity to the submitted value.
-    */
-
     await addToCart({
       product_id: cartItem.product_id,
       variant_id: cartItem.variant_id,
@@ -387,25 +424,62 @@ const removeProduct = async (cartItem) => {
 
 // =================================
 // SUBMIT ESTIMATE
+// POST /orders
 // =================================
 
 const submitEstimate = async () => {
+  if (!isLoggedIn()) {
+    showEstimatePopup.value = false;
+
+    setRedirectUrl('/cart');
+
+    router.push('/sign-in');
+
+    return;
+  }
+
   if (!products.value.length) {
     toast.error('Your RFQ list is empty.');
+    showEstimatePopup.value = false;
     return;
   }
 
   estimateLoading.value = true;
 
   try {
-    // Connect your estimate submission API here.
+    // Direct API call. No checkout page.
+    const response = await api.post('/orders', {});
 
-    console.log('Estimate request:', {
-      ...estimate,
-      products: products.value,
-    });
+    if (response.data.status) {
+      toast.success(response.data.message || 'Estimate requested successfully.');
 
-    toast.info('Please connect the estimate submission API.');
+      showEstimatePopup.value = false;
+
+      // Reset popup fields
+      estimate.email = '';
+      estimate.company_name = '';
+
+      // Refresh cart after successful order
+      await fetchCart();
+    } else {
+      toast.error(response.data.message || 'Unable to submit your estimate.');
+    }
+  } catch (err) {
+    console.error('Estimate submission error:', err);
+
+    if (err.response?.status === 401) {
+      showEstimatePopup.value = false;
+
+      localStorage.removeItem('auth_token');
+
+      setRedirectUrl('/cart');
+
+      router.push('/sign-in');
+
+      return;
+    }
+
+    toast.error(err.response?.data?.message || 'Unable to submit your estimate.');
   } finally {
     estimateLoading.value = false;
   }

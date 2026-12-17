@@ -3,7 +3,7 @@
     <div class="container">
       <div class="footer_border">
         <div class="row">
-          <div class="col-xxl-4 col-xl-4 col-lg-4 col-md-6 col-sm-12">
+          <div class="col-xxl-4 col-xl-4 col-lg-4 col-md-12 col-sm-12">
             <div class="footerLogo_section">
               <a class="footer_logo" href="javascript:void(0)"><img alt="" src="/frontend-assets/Logo/footer_logo.png" /></a>
               <h3>JL INDUSTRIAL SUPPLY</h3>
@@ -13,7 +13,7 @@
               </p>
             </div>
           </div>
-          <div class="col-xxl-2 col-xl-2 col-lg-2 col-md-6 col-sm-12">
+          <div class="col-xxl-2 col-xl-2 col-lg-3 col-md-4 col-sm-4">
             <div class="footerText_section">
               <h3>SHOP</h3>
               <ul>
@@ -24,7 +24,7 @@
               </ul>
             </div>
           </div>
-          <div class="col-xxl-2 col-xl-2 col-lg-2 col-md-6 col-sm-12">
+          <div class="col-xxl-2 col-xl-2 col-lg-2 col-md-4 col-sm-4">
             <div class="footerText_section">
               <h3>ACCOUNT</h3>
               <ul>
@@ -35,7 +35,7 @@
               </ul>
             </div>
           </div>
-          <div class="col-xxl-2 col-xl-2 col-lg-2 col-md-6 col-sm-12">
+          <div class="col-xxl-2 col-xl-2 col-lg-3 col-md-4 col-sm-4">
             <div class="footerText_section">
               <h3>COMPANY</h3>
               <ul>

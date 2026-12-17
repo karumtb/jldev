@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Models\Otp;
+use App\Models\Cart;
 use App\Mail\OtpVerificationMail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -245,6 +246,7 @@ class AuthController extends Controller
                 'token' => $token,
                 'token_type' => 'Bearer',
             ];
+            $this->mergeGuestCart($request, $user->id);
         }
 
         return response()->json([
@@ -366,7 +368,7 @@ class AuthController extends Controller
         }
 
         $token = $user->createToken('auth_token')->plainTextToken;
-
+        $this->mergeGuestCart($request, $user->id);
         return response()->json([
             'status' => true,
             'message' => 'Login successful.',
@@ -402,5 +404,25 @@ class AuthController extends Controller
             'status' => true,
             'data' => $request->user(),
         ]);
+    }
+    private function mergeGuestCart(Request $request, $userId)
+    {
+        try {
+
+            $sessionId = $request->session()->getId();
+
+            Cart::where('session_id', $sessionId)
+                ->whereNull('user_id')
+                ->update([
+                    'user_id' => $userId,
+                    'session_id' => null
+                ]);
+        } catch (\Throwable $e) {
+
+            Log::error('Guest cart merge failed', [
+                'user_id' => $userId,
+                'error' => $e->getMessage()
+            ]);
+        }
     }
 }
