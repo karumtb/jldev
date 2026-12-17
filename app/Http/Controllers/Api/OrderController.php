@@ -66,10 +66,7 @@ class OrderController extends Controller
                     'order_number' => 'REQ-' .
                         now()->format('Ymd') . '-' .
                         Str::upper(Str::random(6)),
-
-                    'customer_name' => $user->name,
-                    'email' => $user->email,
-                    'phone' => $user->phone_number ?? null,
+                    'user_id' => $user->id,
                     'message' => $request->message,
                     'status' => 'pending'
                 ]);

@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\OrderController;
+use App\Http\Controllers\Api\CustomerDashboardController;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -39,6 +40,26 @@ Route::get('/user', function (Request $request) {
 })->middleware('auth:sanctum');
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/orders', [OrderController::class, 'store']);
+    Route::post('/customer/dashboard', [
+        CustomerDashboardController::class,
+        'index'
+    ]);
+    Route::post('/customer/order-details', [
+        CustomerDashboardController::class,
+        'orderDetails'
+    ]);
+    Route::post('/customer/orders', [
+        CustomerDashboardController::class,
+        'customerOrders'
+    ]);
+    Route::post('/customer/profile/update', [
+        AuthController::class,
+        'updateProfile'
+    ]);
+    Route::post(
+        '/customer/password/update',
+        [AuthController::class, 'updatePassword']
+    );
 });
 Route::post('/home', [HomeController::class, 'index']);
 Route::post('/product/filter', [ProductController::class, 'getProductsByFilter']);

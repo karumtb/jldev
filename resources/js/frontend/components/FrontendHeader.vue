@@ -155,6 +155,7 @@ onMounted(() => {
   checkAuth();
   window.addEventListener('auth-changed', checkAuth);
   window.addEventListener('storage', checkAuth);
+  window.addEventListener('auth-logout', logout);
   getCategories();
   fetchCart();
 });
@@ -162,6 +163,7 @@ onMounted(() => {
 onUnmounted(() => {
   window.removeEventListener('auth-changed', checkAuth);
   window.removeEventListener('storage', checkAuth);
+  window.removeEventListener('auth-logout');
 });
 </script>
 

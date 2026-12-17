@@ -164,7 +164,7 @@ const handleLoginSuccess = (result) => {
   toast.success(result.message || 'Login successful.');
 
   // Redirect to original page
-  router.replace(redirectPath || '/');
+  router.replace(redirectPath || '/profile');
 };
 
 // =================================

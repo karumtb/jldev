@@ -12,9 +12,7 @@ class Order extends Model
 
     protected $fillable = [
         'order_number',
-        'customer_name',
-        'email',
-        'phone',
+        'user_id',
         'message',
         'status'
     ];
@@ -22,5 +20,9 @@ class Order extends Model
     public function details()
     {
         return $this->hasMany(OrderDetail::class);
+    }
+    public function customer()
+    {
+        return $this->hasMany(User::class);
     }
 }

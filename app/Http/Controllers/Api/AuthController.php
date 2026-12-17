@@ -425,4 +425,165 @@ class AuthController extends Controller
             ]);
         }
     }
+    public function updateProfile(Request $request)
+    {
+        // Get authenticated user
+        $user = $request->user();
+
+        if (!$user) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Unauthenticated.',
+            ], 401);
+        }
+
+        // Validation
+        $validator = Validator::make($request->all(), [
+            'name' => [
+                'required',
+                'string',
+                'max:255',
+            ],
+
+            'company_name' => [
+                'nullable',
+                'string',
+                'max:255',
+            ],
+
+            'email' => [
+                'required',
+                'email',
+                'max:255',
+                Rule::unique('users', 'email')->ignore($user->id),
+            ],
+
+            'phone_number' => [
+                'required',
+                'string',
+                'digits:10',
+                Rule::unique('users', 'phone_number')->ignore($user->id),
+            ],
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Validation failed.',
+                'errors' => $validator->errors(),
+            ], 200);
+        }
+
+        try {
+
+            // Update user details
+            $user->name = $request->name;
+            $user->company_name = $request->company_name;
+            $user->email = $request->email;
+            $user->phone_number = $request->phone_number;
+
+            $user->save();
+
+            // Generate new authentication token
+            $token = $user->createToken('auth_token')->plainTextToken;
+
+            return response()->json([
+                'status' => true,
+                'message' => 'Profile updated successfully.',
+                'data' => [
+                    'user' => $user->fresh(),
+                    'token' => $token,
+                    'token_type' => 'Bearer',
+                ],
+            ]);
+        } catch (\Exception $e) {
+
+            Log::error('Profile Update Error: ' . $e->getMessage());
+
+            return response()->json([
+                'status' => false,
+                'message' => 'Unable to update profile. Please try again.',
+            ], 500);
+        }
+    }
+    public function updatePassword(Request $request)
+    {
+        $user = $request->user();
+
+        if (!$user) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Unauthenticated.',
+            ], 401);
+        }
+
+        // Password validation
+        $validator = Validator::make($request->all(), [
+
+            'current_password' => [
+                'required',
+                'string',
+            ],
+
+            'password' => [
+                'required',
+                'string',
+                'min:8',
+                'regex:/^(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])(?=.*[^A-Za-z0-9]).{8,}$/',
+                'confirmed',
+                'different:current_password',
+            ],
+
+        ], [
+            'current_password.required' => 'Current password is required.',
+
+            'password.required' => 'New password is required.',
+            'password.min' => 'Password must contain at least 8 characters.',
+            'password.regex' => 'Password must include uppercase, lowercase, number and special character.',
+            'password.confirmed' => 'New password and confirm password do not match.',
+            'password.different' => 'New password must be different from current password.',
+        ]);
+
+        // Check current password
+        $validator->after(function ($validator) use ($request, $user) {
+
+            if (
+                $request->filled('current_password') &&
+                !Hash::check($request->current_password, $user->password)
+            ) {
+                $validator->errors()->add(
+                    'current_password',
+                    'Current password is incorrect.'
+                );
+            }
+        });
+
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Validation failed.',
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+        try {
+
+            // Update password
+            $user->password = Hash::make($request->password);
+            $user->save();
+
+            return response()->json([
+                'status' => true,
+                'message' => 'Password updated successfully.',
+            ]);
+        } catch (\Exception $e) {
+
+            Log::error('Password Update Error: ' . $e->getMessage());
+
+            return response()->json([
+                'status' => false,
+                'message' => 'Unable to update password. Please try again.',
+            ], 500);
+        }
+    }
 }
