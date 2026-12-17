@@ -4558,7 +4558,7 @@ footer .row {
 
 .completed {
   color: #23985a;
-  background: #e5f8ee;
+  /* background: #e5f8ee; */
 }
 
 .processing {

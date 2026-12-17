@@ -1,252 +1,212 @@
 
 <template>
-    <div class="order-details-page">
-        <div class="order-container">
+<div class="order-details-page">
+    <div class="container">
 
-            <!-- Breadcrumb -->
-            <div class="breadcrumb">
-                <router-link to="/">Home</router-link>
-                <i class="fa fa-angle-right"></i>
-                <router-link :to="{ name: 'frontend-profile' }">My Account</router-link>
-                <i class="fa fa-angle-right"></i>
-                <span>Order Details</span>
+        <!-- Page Header -->
+        <div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
+            <div>
+                <h2 class="page-heading mb-2">Enquiry Details</h2>
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item">
+                        <a href="#">My Profile</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a href="#">Order Details</a>
+                    </li>
+                    <li class="breadcrumb-item active">Details</li>
+                </ol>
             </div>
 
-            <!-- Header -->
-            <div class="order-header">
-                <div>
-                    <span class="heading-label">MY ACCOUNT</span>
-                    <h2>Order Details</h2>
-                    <p>Review your order information and track your purchase.</p>
-                </div>
-
-                <router-link
-                    :to="{ name: 'frontend-profile' }"
-                    class="back-btn">
-                    <i class="fa fa-arrow-left"></i> Back to Orders
-                </router-link>
-            </div>
-
-            <!-- Order Info -->
-            <div class="order-info-card">
-                <div class="order-info-item">
-                    <span>Order Number</span>
-                    <h4>#{{ order.id }}</h4>
-                </div>
-
-                <div class="order-info-item">
-                    <span>Order Date</span>
-                    <h4>{{ order.date }}</h4>
-                </div>
-
-                <div class="order-info-item">
-                    <span>Payment Method</span>
-                    <h4>{{ order.paymentMethod }}</h4>
-                </div>
-
-                <div class="order-info-item">
-                    <span>Order Status</span>
-                    <span class="status-badge">{{ order.status }}</span>
-                </div>
-            </div>
-
-            <!-- Order Tracking -->
-            <div class="order-card">
-                <div class="section-heading">
-                    <h3>Order Tracking</h3>
-                    <span>Order #{{ order.id }}</span>
-                </div>
-
-                <div class="tracking-progress">
-                    <div
-                        v-for="(step, index) in trackingSteps"
-                        :key="step.title"
-                        class="tracking-step"
-                        :class="{ completed: index <= currentStep }">
-
-                        <div class="tracking-icon">
-                            <i :class="step.icon"></i>
-                        </div>
-
-                        <div class="tracking-info">
-                            <h5>{{ step.title }}</h5>
-                            <p>{{ step.description }}</p>
-                        </div>
-
-                    </div>
-                </div>
-            </div>
-
-            <!-- Products -->
-            <div class="order-card">
-                <div class="section-heading">
-                    <h3>Ordered Products</h3>
-                    <span>{{ order.products.length }} Items</span>
-                </div>
-
-                <div class="product-table-wrapper">
-                    <table class="product-table">
-                        <thead>
-                            <tr>
-                                <th>Product</th>
-                                <th>Price</th>
-                                <th>Quantity</th>
-                                <th class="text-right">Total</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-                            <tr v-for="product in order.products"
-                                :key="product.id">
-
-                                <td>
-                                    <div class="product-info">
-                                        <img :src="product.image"
-                                             :alt="product.name">
-                                        <div>
-                                            <h5>{{ product.name }}</h5>
-                                            <span>{{ product.variant }}</span>
-                                        </div>
-                                    </div>
-                                </td>
-
-                                <td>{{ currency(product.price) }}</td>
-
-                                <td>{{ product.quantity }}</td>
-
-                                <td class="text-right">
-                                    <strong>
-                                        {{ currency(product.price * product.quantity) }}
-                                    </strong>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-
-                <!-- Order Summary -->
-                <div class="order-summary">
-                    <div class="summary-row">
-                        <span>Subtotal</span>
-                        <strong>{{ currency(subtotal) }}</strong>
-                    </div>
-
-                    <div class="summary-row">
-                        <span>Shipping</span>
-                        <strong>{{ currency(order.shipping) }}</strong>
-                    </div>
-
-                    <div class="summary-row">
-                        <span>Tax (GST)</span>
-                        <strong>{{ currency(order.tax) }}</strong>
-                    </div>
-
-                    <div class="summary-row discount">
-                        <span>Discount</span>
-                        <strong>-{{ currency(order.discount) }}</strong>
-                    </div>
-
-                    <div class="summary-row grand-total">
-                        <span>Grand Total</span>
-                        <strong>{{ currency(total) }}</strong>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Address Details -->
-            <div class="address-grid">
-
-                <!-- Billing -->
-                <div class="order-card">
-                    <div class="section-heading">
-                        <h3>
-                            <i class="fa fa-file-text"></i>
-                            Billing Address
-                        </h3>
-                    </div>
-
-                    <div class="address-content">
-                        <h4>{{ order.billing.name }}</h4>
-                        <p>{{ order.billing.address }}</p>
-                        <p>{{ order.billing.city }}, {{ order.billing.state }}</p>
-                        <p>{{ order.billing.country }} - {{ order.billing.zip }}</p>
-
-                        <div class="address-contact">
-                            <p><i class="fa fa-phone"></i> {{ order.billing.phone }}</p>
-                            <p><i class="fa fa-envelope"></i> {{ order.billing.email }}</p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Shipping -->
-                <div class="order-card">
-                    <div class="section-heading">
-                        <h3>
-                            <i class="fa fa-truck"></i>
-                            Shipping Address
-                        </h3>
-                    </div>
-
-                    <div class="address-content">
-                        <h4>{{ order.shippingAddress.name }}</h4>
-                        <p>{{ order.shippingAddress.address }}</p>
-                        <p>{{ order.shippingAddress.city }}, {{ order.shippingAddress.state }}</p>
-                        <p>{{ order.shippingAddress.country }} - {{ order.shippingAddress.zip }}</p>
-
-                        <div class="address-contact">
-                            <p>
-                                <i class="fa fa-phone"></i>
-                                {{ order.shippingAddress.phone }}
-                            </p>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-
-            <!-- Payment Information -->
-            <div class="order-card payment-card">
-                <div class="section-heading">
-                    <h3>Payment Information</h3>
-                </div>
-
-                <div class="payment-info">
-                    <div>
-                        <span>Payment Method</span>
-                        <strong>{{ order.paymentMethod }}</strong>
-                    </div>
-
-                    <div>
-                        <span>Payment Status</span>
-                        <strong class="paid-status">
-                            <i class="fa fa-check-circle"></i>
-                            {{ order.paymentStatus }}
-                        </strong>
-                    </div>
-
-                    <div>
-                        <span>Transaction ID</span>
-                        <strong>{{ order.transactionId }}</strong>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Footer Action -->
-            <div class="order-footer">
-                <router-link
-                    :to="{ name: 'frontend-profile' }"
-                    class="back-btn">
-                    <i class="fa fa-arrow-left"></i>
-                    Back to My Orders
-                </router-link>
-
-                <!-- <button class="print-btn" @click="printOrder">
-                    <i class="fa fa-print"></i>
-                    Print Order
-                </button> -->
-            </div>
-
+            <button class="btn btn-outline-custom mt-3 mt-sm-0">
+                <i class="fa fa-arrow-left me-2"></i> Back to Account
+            </button>
         </div>
+
+        <!-- Enquiry Overview -->
+        <div class="enquiry-card">
+            <div class="card-heading">
+                <h5><i class="fa fa-file-text-o me-2 text-primary"></i> Enquiry Overview</h5>
+                <span class="status-badge">Pending</span>
+            </div>
+
+            <div class="card-body-custom">
+                <div class="row">
+                    <div class="col-md-3 col-6">
+                        <div class="info-label">Enquiry ID</div>
+                        <div class="info-value enquiry-id">#ENQ-10245</div>
+                    </div>
+
+                    <div class="col-md-3 col-6">
+                        <div class="info-label">Enquiry Date</div>
+                        <div class="info-value">17 Dec 2026</div>
+                    </div>
+
+                    <div class="col-md-3 col-6">
+                        <div class="info-label">Enquiry Time</div>
+                        <div class="info-value">10:30 AM</div>
+                    </div>
+
+                    <div class="col-md-3 col-6">
+                        <div class="info-label">Enquiry Source</div>
+                        <div class="info-value">Website</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+
+            <!-- Left Content -->
+            <div class="col-lg-8">
+
+                <!-- Product Details -->
+                <div class="enquiry-card">
+                    <div class="card-heading">
+                        <h5><i class="fa fa-cube me-2 text-primary"></i> Product Details</h5>
+                    </div>
+
+                    <div class="card-body-custom">
+                        <div class="row align-items-center">
+                            <div class="col-sm-8">
+                                <div class="d-flex align-items-center">
+                                    <img src="https://placehold.co/150x150/eef2f7/526174?text=Product"
+                                        class="product-image me-3" alt="Product">
+
+                                    <div>
+                                        <div class="product-name">Premium Industrial Equipment</div>
+                                        <div class="product-meta">SKU: PROD-00125</div>
+                                        <div class="product-meta">Category: Industrial Equipment</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-4 mt-3 mt-sm-0 text-sm-right">
+                                <span class="quantity-badge">
+                                    Quantity: 25
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Customer Message -->
+                <div class="enquiry-card">
+                    <div class="card-heading">
+                        <h5><i class="fa fa-commenting-o me-2 text-primary"></i> Enquiry Message</h5>
+                    </div>
+
+                    <div class="card-body-custom">
+                        <div class="message-box">
+                            Hello, I am interested in purchasing this product
+                            in bulk quantity for our company. Please share the
+                            product specifications, availability and further
+                            details. We would also like to discuss the available
+                            customization options.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Admin Reply -->
+                <div class="enquiry-card">
+                    <div class="card-heading">
+                        <h5><i class="fa fa-reply me-2 text-primary"></i> Admin Reply / Internal Notes</h5>
+                    </div>
+
+                    <div class="card-body-custom">
+                        <form onsubmit="event.preventDefault(); alert('Reply saved successfully!');">
+                            <div class="form-group">
+                                <label class="info-label">Reply / Notes</label>
+                                <textarea class="form-control"
+                                    placeholder="Write your reply or internal notes here..."></textarea>
+                            </div>
+
+                            <button type="submit" class="btn-primary-custom">
+                                <i class="fa fa-save me-1"></i> Save Reply
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Right Sidebar -->
+            <div class="col-lg-4">
+
+                <!-- Customer Information -->
+                <div class="enquiry-card">
+                    <div class="card-heading">
+                        <h5><i class="fa fa-user me-2 text-primary"></i> Customer Details</h5>
+                    </div>
+
+                    <div class="card-body-custom">
+
+                        <div class="d-flex align-items-center mb-4">
+                            <div class="customer-icon me-3">
+                                <i class="fa fa-user"></i>
+                            </div>
+
+                            <div>
+                                <div class="product-name">John Smith</div>
+                                <div class="product-meta">Customer</div>
+                            </div>
+                        </div>
+
+                        <div class="info-label">Email Address</div>
+                        <div class="info-value">
+                            <i class="fa fa-envelope me-2 text-muted"></i>
+                            john@example.com
+                        </div>
+
+                        <div class="info-label">Phone Number</div>
+                        <div class="info-value">
+                            <i class="fa fa-phone me-2 text-muted"></i>
+                            +1 234 567 8900
+                        </div>
+
+                        <div class="info-label">Company Name</div>
+                        <div class="info-value">
+                            ABC Industries Ltd.
+                        </div>
+
+                        <div class="info-label">Location</div>
+                        <div class="info-value mb-0">
+                            New York, USA
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Enquiry Status -->
+                <div class="enquiry-card">
+                    <div class="card-heading">
+                        <h5><i class="fa fa-tasks me-2 text-primary"></i> Update Status</h5>
+                    </div>
+
+                    <div class="card-body-custom">
+                        <label class="info-label">Enquiry Status</label>
+
+                        <select class="form-control mb-3" id="enquiryStatus">
+                            <option value="Pending">Pending</option>
+                            <option value="Processing">Processing</option>
+                            <option value="Completed">Completed</option>
+                            <option value="Rejected">Rejected</option>
+                        </select>
+
+                        <button class="btn-primary-custom btn-block" onclick="alert('Status updated successfully!')">
+                            <i class="fa fa-refresh me-1"></i> Update Status
+                        </button>
+                    </div>
+                </div>
+
+                
+
+            </div>
+        </div>
+
+    </div>
+    
+       
     </div>
 </template>
 
@@ -356,459 +316,202 @@ const printOrder = () => {
     window.print()
 }
 </script>
-
-<style scoped>
-.order-details-page {
-    background: #f6f7fb;
-    min-height: 100vh;
-    padding: 40px 20px; 
-    color: #252b36;
-}
-
-.order-container {
-    max-width: 1200px;
-    margin: auto;
-}
-
-/* Breadcrumb */
-.breadcrumb {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 25px;
-    font-size: 13px;
-    color: #9299a5;
-}
-
-.breadcrumb a {
-    color: #ed713b;
-    text-decoration: none;
-}
-
-/* Header */
-.order-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 25px;
-}
-
-.heading-label {
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 1.5px;
-    color: #ed713b;
-}
-
-.order-header h2 {
-    font-size: 30px;
-    margin: 8px 0;
-    font-weight: 700;
-}
-
-.order-header p {
-    font-size: 14px;
-    color: #9299a5;
-    margin: 0;
-}
-
-.back-btn,
-.print-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 9px;
-    padding: 12px 18px;
-    border: 1px solid #e4e7ed;
-    border-radius: 6px;
-    background: #fff;
-    color: #4e5968;
-    text-decoration: none;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-/* Order Info */
-.order-info-card {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    background: #fff;
-    border: 1px solid #eceef3;
-    border-radius: 12px;
-    margin-bottom: 22px;
-    padding: 25px;
-}
-
-.order-info-item {
-    padding: 5px 20px;
-    border-right: 1px solid #eceef3;
-}
-
-.order-info-item:first-child {
-    padding-left: 0;
-}
-
-.order-info-item:last-child {
-    border-right: 0;
-}
-
-.order-info-item > span:first-child {
-    font-size: 12px;
-    color: #9299a5;
-    display: block;
-}
-
-.order-info-item h4 {
-    font-size: 15px;
-    margin: 10px 0 0;
-}
-
-.status-badge {
-    display: inline-block;
-    background: #e5f8ee;
-    color: #23985a;
-    border-radius: 20px;
-    padding: 6px 13px;
-    font-size: 12px;
-    margin-top: 8px;
-}
-
-/* Common Card */
-.order-card {
-    background: #fff;
-    border: 1px solid #eceef3;
-    border-radius: 12px;
-    padding: 25px;
-    margin-bottom: 22px;
-}
-
-.section-heading {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 25px;
-}
-
-.section-heading h3 {
-    font-size: 18px;
-    font-weight: 700;
-    margin: 0;
-}
-
-.section-heading h3 i {
-    color: #ed713b;
-    margin-right: 7px;
-}
-
-.section-heading > span {
-    color: #9299a5;
-    font-size: 12px;
-}
-
-/* Tracking */
-.tracking-progress {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    position: relative;
-}
-
-.tracking-step {
-    text-align: center;
-    position: relative;
-}
-
-.tracking-step:not(:last-child)::after {
-    content: "";
-    position: absolute;
-    top: 22px;
-    left: 60%;
-    width: 80%;
-    height: 3px;
-    background: #e8ebf0;
-}
-
-.tracking-step.completed:not(:last-child)::after {
-    background: #ed713b;
-}
-
-.tracking-icon {
-    position: relative;
-    z-index: 1;
-    width: 46px;
-    height: 46px;
-    border-radius: 50%;
-    background: #f0f1f4;
-    color: #a1a7b1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: auto;
-    font-size: 17px;
-}
-
-.tracking-step.completed .tracking-icon {
-    background: #fff0e9;
-    color: #ed713b;
-}
-
-.tracking-info h5 {
-    font-size: 13px;
-    margin: 13px 0 6px;
-}
-
-.tracking-info p {
-    font-size: 11px;
-    color: #9299a5;
-    margin: 0;
-}
-
-/* Product Table */
-.product-table-wrapper {
-    width: 100%;
-    overflow-x: auto;
-}
-
-.product-table {
-    width: 100%;
-    border-collapse: collapse;
-    min-width: 600px;
-}
-
-.product-table th {
-    color: #d69e66;
-    text-align: left;
-    background: #f8f9fb;
-    padding: 15px;
-    font-size: 14px;
-    font-weight: 600;
-}
-
-.product-table td {
-    padding: 16px 15px;
-    border-bottom: 1px solid #eff0f4;
-    font-size: 14px;
-}
-
-.text-right {
-    text-align: right !important;
-}
-
-.product-info {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-}
-
-.product-info img {
-    width: 65px;
-    height: 65px;
-    border-radius: 7px;
-    object-fit: cover;
-}
-
-.product-info h5 {
-    margin: 0 0 7px;
-    font-size: 14px;
-    font-weight: 600;
-}
-
-.product-info span {
-    font-size: 11px;
-    color: #9299a5;
-}
-
-/* Summary */
-.order-summary {
-    width: 100%;
-    max-width: 380px;
-    margin: 25px 0 0 auto;
-}
-
-.summary-row {
-    display: flex;
-    justify-content: space-between;
-    padding: 11px 0;
-    font-size: 13px;
-    border-bottom: 1px solid #eff0f4;
-}
-
-.summary-row span {
-    color: #7c8592;
-}
-
-.discount strong {
-    color: #269b5b;
-}
-
-.grand-total {
-    border-bottom: 0;
-    margin-top: 5px;
-    padding-top: 18px;
-    font-size: 17px;
-}
-
-.grand-total strong {
-    color: #ed713b;
-}
-
-/* Addresses */
-.address-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 22px;
-}
-
-.address-content h4 {
-    font-size: 15px;
-    margin: 0 0 12px;
-}
-
-.address-content p {
-    color: #747d8a;
-    font-size: 13px;
-    margin: 8px 0;
-}
-
-.address-contact {
-    border-top: 1px solid #eff0f4;
-    padding-top: 12px;
-    margin-top: 15px;
-}
-
-.address-contact i {
-    color: #ed713b;
-    margin-right: 8px;
-}
-
-/* Payment */
-.payment-info {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
-}
-
-.payment-info div span,
-.payment-info div strong {
-    display: block;
-}
-
-.payment-info div span {
-    color: #9299a5;
-    font-size: 12px;
-    margin-bottom: 9px;
-}
-
-.payment-info div strong {
-    font-size: 13px;
-}
-
-.paid-status {
-    color: #269b5b;
-}
-
-/* Footer */
-.order-footer {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-top: 10px;
-}
-
-.print-btn {
-    background: #ed713b;
-    color: #fff;
-    border-color: #ed713b;
-}
-
-.print-btn:hover {
-    background: #d95d29;
-}
-
-/* Responsive */
-@media(max-width: 991px) {
-    .order-info-card {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 20px;
-    }
-
-    .order-info-item:nth-child(2) {
-        border-right: 0;
-    }
-
-    .tracking-info p {
-        display: none;
-    }
-}
-
-@media(max-width: 767px) {
-    .order-details-page {
-        padding: 25px 15px;
-    }
-
-    .order-header {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 18px;
-    }
-
-    .order-header h2 {
-        font-size: 25px;
-    }
-
-    .order-info-card {
-        padding: 18px;
-    }
-
-    .order-info-item {
-        padding: 5px 10px;
-    }
-
-    .order-info-item:first-child {
-        padding-left: 0;
-    }
-
-    .tracking-progress {
-        grid-template-columns: repeat(2, 1fr);
-        row-gap: 25px;
-    }
-
-    .tracking-step:not(:last-child)::after {
-        display: none;
-    }
-
-    .address-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .payment-info {
-        grid-template-columns: 1fr;
-    }
-
-    .order-card {
-        padding: 18px;
-    }
-
-    .order-footer {
-        gap: 12px;
-        flex-wrap: wrap;
-    }
-}
-
-@media print {
-    .breadcrumb,
-    .back-btn,
-    .print-btn {
-        display: none !important;
-    }
-
-    .order-details-page {
-        background: #fff;
-        padding: 0;
-    }
-
-    .order-card,
-    .order-info-card {
-        break-inside: avoid;
-    }
-}
-</style>
+ <style scoped>
+      
+        .order-details-page {
+            background: #f6f7fb;
+            min-height: 100vh;
+            padding: 40px 20px; 
+            color: #252b36;
+        }
+        a{
+            color: #c38b20;
+            }
+        .text-primary{
+            color: #c38b20 !important;
+            }
+        .page-wrapper {
+            padding: 60px 0;
+        }
+
+        .page-heading {
+            font-size: 25px;
+            font-weight: 700;
+            color: #202938;
+        }
+
+        .breadcrumb {
+            background: transparent;
+            padding: 0;
+            font-size: 13px;
+        }
+
+        .enquiry-card {
+            background: #fff;
+            border: 1px solid #e8edf3;
+            border-radius: 12px;
+            margin-bottom: 22px;
+            overflow: hidden;
+        }
+
+        .card-heading {
+            padding: 18px 22px;
+            border-bottom: 1px solid #edf0f4;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin:0;
+        }
+
+        .card-heading h5 {
+            font-size: 16px;
+            font-weight: 700;
+            margin: 0;
+            color: #202938;
+        }
+
+        .card-body-custom {
+            padding: 22px;
+        }
+
+        .info-label {
+            color: #8993a4;
+            font-size: 12px;
+            margin-bottom: 7px;
+        }
+
+        .info-value {
+            color: #263449;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .enquiry-id {
+            font-size: 18px;
+            font-weight: 700;
+            color: #e6b583;
+            margin: 0;
+        }
+
+        .status-badge {
+            background: #fff4db;
+            color: #b7791f;
+            padding: 7px 13px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .product-image {
+            width: 85px;
+            height: 85px;
+            object-fit: cover;
+            border-radius: 9px;
+            border: 1px solid #edf0f4;
+        }
+
+        .product-name {
+            font-size: 15px;
+            font-weight: 700;
+            color: #263449;
+        }
+
+        .product-meta {
+            color: #8993a4;
+            font-size: 12px;
+            margin-top: 7px;
+        }
+
+        .quantity-badge {
+            background: #edf4ff;
+            color: #e6b583;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .message-box {
+            background: #f8fafc;
+            padding: 18px;
+            border-radius: 8px;
+            border: 1px solid #edf0f4;
+            font-size: 14px;
+            line-height: 1.8;
+            color: #596579;
+        }
+
+        .form-control {
+            border: 1px solid #e1e6ed;
+            border-radius: 7px;
+            height: 43px;
+            font-size: 13px;
+            box-shadow: none !important;
+        }
+
+        textarea.form-control {
+            height: 120px;
+            resize: vertical;
+        }
+
+        .btn-primary-custom {
+            background: #e6b583;
+            border: 0;
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: 600;
+        } 
+        .btn-primary-custom:hover {
+            background: #fbc58f;
+            color: #fff;
+        }
+        .btn-outline-custom:hover {
+            background: #e6b583;
+            color: #fff;
+        }
+
+        .btn-outline-custom {
+            background: #fff;
+            border: 1px solid #dce2eb;
+            color: #536174;
+            padding: 9px 16px;
+            border-radius: 7px;
+            font-size: 13px;
+        }
+
+        .customer-icon {
+            width: 42px;
+            height: 42px;
+            background: #edf4ff;
+            color: #e6b583;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+        }
+
+        @media(max-width: 575px) {
+            .page-wrapper {
+                padding: 40px 0;
+            }
+
+            .card-heading,
+            .card-body-custom {
+                padding: 16px;
+            }
+
+            .page-heading {
+                font-size: 21px;
+            }
+
+            .product-image {
+                width: 65px;
+                height: 65px;
+            }
+        }
+    </style>
+ 
