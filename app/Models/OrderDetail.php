@@ -13,8 +13,7 @@ class OrderDetail extends Model
     protected $fillable = [
         'order_id',
         'product_id',
-        'variant_name',
-        'attributes_id',
+        'attributes',
         'quantity',
         'notes'
     ];
@@ -22,7 +21,7 @@ class OrderDetail extends Model
     protected $casts = [
         'order_id' => 'integer',
         'product_id' => 'integer',
-        'attributes_id' => 'array',
+        'attributes' => 'array',
         'quantity' => 'integer'
     ];
 
@@ -43,7 +42,7 @@ class OrderDetail extends Model
     {
         return ProductAttribute::whereIn(
             'id',
-            $this->attributes_id ?? []
+            $this->attributes ?? []
         )->get();
     }
 }

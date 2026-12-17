@@ -153,6 +153,7 @@ const handleLoginSuccess = (result) => {
   if (user) {
     localStorage.setItem('auth_user', JSON.stringify(user));
   }
+  window.dispatchEvent(new Event('auth-changed'));
 
   // Get original requested page
   const redirectPath = getRedirectUrl();

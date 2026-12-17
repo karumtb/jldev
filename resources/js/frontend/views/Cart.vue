@@ -165,7 +165,11 @@
 
               <!-- Request Estimate -->
               <div class="request_btn">
-                <button type="button" @click="submitEstimate" :disabled="estimateLoading">REQUEST ESTIMATE →</button>
+                <button type="button" @click="submitEstimate" :disabled="estimateLoading">
+                  <CSpinner v-if="estimateLoading" component="span" size="sm" class="me-2" aria-hidden="true" />
+
+                  {{ estimateLoading ? 'SUBMITTING...' : 'REQUEST ESTIMATE →' }}
+                </button>
               </div>
 
               <div class="browsing_btn">
@@ -428,6 +432,8 @@ const removeProduct = async (cartItem) => {
 // =================================
 
 const submitEstimate = async () => {
+  if (estimateLoading.value) return;
+
   if (!isLoggedIn()) {
     showEstimatePopup.value = false;
 
@@ -447,7 +453,6 @@ const submitEstimate = async () => {
   estimateLoading.value = true;
 
   try {
-    // Direct API call. No checkout page.
     const response = await api.post('/orders', {});
 
     if (response.data.status) {
@@ -455,11 +460,6 @@ const submitEstimate = async () => {
 
       showEstimatePopup.value = false;
 
-      // Reset popup fields
-      estimate.email = '';
-      estimate.company_name = '';
-
-      // Refresh cart after successful order
       await fetchCart();
     } else {
       toast.error(response.data.message || 'Unable to submit your estimate.');
@@ -471,6 +471,8 @@ const submitEstimate = async () => {
       showEstimatePopup.value = false;
 
       localStorage.removeItem('auth_token');
+
+      window.dispatchEvent(new Event('auth-changed'));
 
       setRedirectUrl('/cart');
 

@@ -108,4 +108,82 @@ class Category extends Model
 
         return $data;
     }
+    /**
+     * Get all child categories recursively (Down Chain)
+     * Includes the selected category and all its descendants.
+     */
+    public static function getChildCategories($categoryId)
+    {
+        $categories = [];
+
+        $category = self::with('recursiveChildren')->find($categoryId);
+
+        if (!$category) {
+            return $categories;
+        }
+
+        $categories[] = [
+            'id' => $category->id,
+            'name' => $category->name,
+        ];
+
+        $appendChildren = function ($children) use (&$appendChildren, &$categories) {
+            foreach ($children as $child) {
+                $categories[] = [
+                    'id' => $child->id,
+                    'name' => $child->name,
+                ];
+
+                if ($child->relationLoaded('recursiveChildren')) {
+                    $appendChildren($child->recursiveChildren);
+                }
+            }
+        };
+
+        $appendChildren($category->recursiveChildren);
+
+        return $categories;
+    }
+    public function parentRecursive()
+    {
+        return $this->parent()->with('parentRecursive');
+    }
+    public static function getParentCategories($categoryId)
+    {
+        $category = self::with('parentRecursive')->find($categoryId);
+
+        if (!$category || !$category->parentRecursive) {
+            return [];
+        }
+
+        // Get direct parent
+        $directParent = $category->parentRecursive;
+
+        // Find root parent recursively
+        $rootParent = $directParent;
+
+        while ($rootParent->parentRecursive) {
+            $rootParent = $rootParent->parentRecursive;
+        }
+
+        $result = [];
+
+        // Root category
+        $result[] = [
+            'id' => $rootParent->id,
+            'name' => $rootParent->name,
+            'slug' => $rootParent->slug,
+        ];
+
+        // Direct parent of current category
+        if ($directParent->id !== $rootParent->id) {
+            $result[] = [
+                'id' => $directParent->id,
+                'name' => $directParent->name,
+                'slug' => $directParent->slug,
+            ];
+        }
+
+        return $result;
+    }
 }

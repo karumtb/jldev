@@ -15,13 +15,27 @@
         <!-- Breadcrumb -->
         <div class="link-panel">
           <div class="Abrasives-link">
-            <router-link to="/">Home</router-link> / <router-link to="/products">Shop</router-link> /
+            <router-link to="/">Home</router-link>
+            /
 
-            <router-link v-if="product.category" :to="`/products/${product.category.slug}`">
-              {{ product.category.name }}
-            </router-link>
+            <template v-if="product.category_tree?.length">
+              <template v-for="category in product.category_tree" :key="category.id">
+                /
+                <router-link :to="`/products/${category.slug}`">
+                  {{ category.name }}
+                </router-link>
+              </template>
+            </template>
 
-            / <span class="active">{{ product.name }}</span>
+            <template v-else-if="product.category">
+              /
+              <router-link :to="`/products/${product.category.slug}`">
+                {{ product.category.name }}
+              </router-link>
+            </template>
+
+            /
+            <span class="active">{{ product.name }}</span>
           </div>
         </div>
 
@@ -270,7 +284,9 @@
                     {{ similar.name }}
                   </h2>
 
-                  <router-link :to="`/product/${similar.slug}`" class="theme-btn"> <span><i class="pi pi-shopping-bag"></i></span> VIEW PRODUCT</router-link>
+                  <router-link :to="`/product/${similar.slug}`" class="theme-btn">
+                    <span><i class="pi pi-shopping-bag"></i></span> VIEW PRODUCT</router-link
+                  >
                 </div>
               </div>
             </div>

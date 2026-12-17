@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Category;
 use Illuminate\Http\Request;
 use App\Models\Product;
 use App\Models\ProductVariant;
@@ -17,7 +18,6 @@ class ProductController extends Controller
     /**
      * Display a listing of the resource.
      */
-
     public function getProductsByFilter(Request $request)
     {
         $validator = Validator::make($request->all(), [
@@ -30,19 +30,24 @@ class ProductController extends Controller
                     'product_type_id',
                 ]),
             ],
+
             'slug' => ['nullable', 'string', 'max:255'],
+
             'per_page' => ['nullable', 'integer', 'min:12', 'max:100'],
 
             'filter.attributes' => ['nullable', 'array'],
+
             'filter.attributes.*.attribute_id' => [
                 'required',
                 'integer',
             ],
+
             'filter.attributes.*.values' => [
                 'required',
                 'array',
                 'min:1',
             ],
+
             'filter.attributes.*.values.*' => [
                 'required',
                 'string',
@@ -60,6 +65,7 @@ class ProductController extends Controller
         $searchField = $request->search_field;
         $slug = $request->slug;
 
+        // Relation mapping
         $relations = [
             'category_id' => 'category',
             'brand_id' => 'brand',
@@ -68,6 +74,7 @@ class ProductController extends Controller
 
         $relation = $relations[$searchField];
 
+        // Base Product Query
         $query = Product::query()
             ->select([
                 'id',
@@ -83,14 +90,62 @@ class ProductController extends Controller
                 'category:id,name,slug',
             ]);
 
-        // Category / Brand / Product Type filter
+        /*
+    |--------------------------------------------------------------------------
+    | CATEGORY / BRAND / PRODUCT TYPE FILTER
+    |--------------------------------------------------------------------------
+    */
+
         if (!empty($slug)) {
-            $query->whereHas($relation, function ($q) use ($slug) {
-                $q->where('slug', $slug);
-            });
+
+            if ($searchField === 'category_id') {
+
+                // Find selected category using slug
+                $category = Category::where('slug', $slug)->first();
+
+                if ($category) {
+
+                    // Root Category: Include all child categories
+                    if (is_null($category->parent_id)) {
+
+                        $categories = Category::getChildCategories(
+                            $category->id
+                        );
+
+                        // Extract category IDs
+                        $categoryIds = collect($categories)
+                            ->pluck('id')
+                            ->unique()
+                            ->values()
+                            ->all();
+
+                        // Filter products using multiple category IDs
+                        $query->whereIn('category_id', $categoryIds);
+                    } else {
+
+                        // Child Category: Only selected category
+                        $query->where('category_id', $category->id);
+                    }
+                } else {
+
+                    // Invalid category slug
+                    $query->whereRaw('1 = 0');
+                }
+            } else {
+
+                // Brand / Product Type filter
+                $query->whereHas($relation, function ($q) use ($slug) {
+                    $q->where('slug', $slug);
+                });
+            }
         }
 
-        // Attribute filter using OR conditions
+        /*
+    |--------------------------------------------------------------------------
+    | ATTRIBUTE FILTER
+    |--------------------------------------------------------------------------
+    */
+
         $attributes = $request->input('filter.attributes', []);
 
         if (!empty($attributes)) {
@@ -115,11 +170,22 @@ class ProductController extends Controller
             });
         }
 
+        /*
+    |--------------------------------------------------------------------------
+    | PAGINATION
+    |--------------------------------------------------------------------------
+    */
+
         $products = $query
             ->orderBy('sort_order', 'asc')
             ->paginate($request->input('per_page', 12));
 
-        // Format response
+        /*
+    |--------------------------------------------------------------------------
+    | RESPONSE FORMATTING
+    |--------------------------------------------------------------------------
+    */
+
         $products->getCollection()->transform(function ($product) {
 
             return [
@@ -138,13 +204,12 @@ class ProductController extends Controller
     }
 
 
-
-
     public function getProductVariantsByFilter(Request $request)
     {
         $validator = Validator::make($request->all(), [
             'search_field' => [
                 'required',
+                'string',
                 Rule::in([
                     'category_id',
                     'brand_id',
@@ -162,6 +227,9 @@ class ProductController extends Controller
             ], 422);
         }
 
+        $searchField = $request->search_field;
+        $slug = $request->slug;
+
         // Dynamic relationship mapping
         $relations = [
             'category_id' => 'category',
@@ -169,19 +237,74 @@ class ProductController extends Controller
             'product_type_id' => 'productType',
         ];
 
-        $relation = $relations[$request->search_field];
+        $relation = $relations[$searchField];
 
-        // Get all matching product IDs using slug
-        $productIds = Product::whereHas($relation, function ($query) use ($request) {
-            $query->where('slug', $request->slug);
-        })->select('id');
+        /*
+    |--------------------------------------------------------------------------
+    | GET MATCHING PRODUCT IDS
+    |--------------------------------------------------------------------------
+    */
 
-        // Fetch ALL matching variants (no pagination)
+        $productQuery = Product::query();
+
+        if ($searchField === 'category_id') {
+
+            // Find category using slug
+            $category = Category::where('slug', $slug)->first();
+
+            if (!$category) {
+                return response()->json([
+                    'status' => true,
+                    'message' => 'No category found',
+                    'data' => [
+                        'attributes' => [],
+                    ],
+                ], 200);
+            }
+
+            // Root category: Include all descendant categories
+            if (is_null($category->parent_id)) {
+
+                $categories = Category::getChildCategories($category->id);
+
+                $categoryIds = collect($categories)
+                    ->pluck('id')
+                    ->unique()
+                    ->values()
+                    ->all();
+
+                $productQuery->whereIn('category_id', $categoryIds);
+            } else {
+
+                // Child category: Only selected category
+                $productQuery->where('category_id', $category->id);
+            }
+        } else {
+
+            // Brand / Product Type filtering
+            $productQuery->whereHas($relation, function ($query) use ($slug) {
+                $query->where('slug', $slug);
+            });
+        }
+
+        /*
+    |--------------------------------------------------------------------------
+    | FETCH ALL MATCHING VARIANTS
+    |--------------------------------------------------------------------------
+    */
+
+        $productIds = $productQuery->select('id');
+
         $variants = ProductVariant::whereIn('product_id', $productIds)
             ->orderBy('sort_order', 'asc')
             ->get();
 
-        // Collect attribute IDs from all variants
+        /*
+    |--------------------------------------------------------------------------
+    | COLLECT ATTRIBUTE IDS
+    |--------------------------------------------------------------------------
+    */
+
         $attributeIds = [];
 
         foreach ($variants as $variant) {
@@ -193,20 +316,37 @@ class ProductController extends Controller
             }
 
             foreach ($attributes as $attribute) {
+
                 if (!empty($attribute['product_attribute_id'])) {
                     $attributeIds[] = (int) $attribute['product_attribute_id'];
                 }
             }
         }
 
-        // Fetch all attribute names in one query
+        /*
+    |--------------------------------------------------------------------------
+    | FETCH ATTRIBUTE NAMES
+    |--------------------------------------------------------------------------
+    */
+
         $attributeNames = [];
 
         if (!empty($attributeIds)) {
-            $attributeNames = ProductAttribute::whereIn('id', array_unique($attributeIds))->pluck('name', 'id')->toArray();
+
+            $attributeNames = ProductAttribute::whereIn(
+                'id',
+                array_unique($attributeIds)
+            )
+                ->pluck('name', 'id')
+                ->toArray();
         }
 
-        // Group unique attribute values across ALL variants
+        /*
+    |--------------------------------------------------------------------------
+    | GROUP UNIQUE ATTRIBUTE VALUES
+    |--------------------------------------------------------------------------
+    */
+
         $groupedAttributes = [];
 
         foreach ($variants as $variant) {
@@ -232,6 +372,7 @@ class ProductController extends Controller
                 }
 
                 if (!isset($groupedAttributes[$attributeId])) {
+
                     $groupedAttributes[$attributeId] = [
                         'attribute_id' => $attributeId,
                         'attribute_name' => $attributeNames[$attributeId],
@@ -245,10 +386,17 @@ class ProductController extends Controller
                     $groupedAttributes[$attributeId]['attribute_values'],
                     true
                 )) {
+
                     $groupedAttributes[$attributeId]['attribute_values'][] = $value;
                 }
             }
         }
+
+        /*
+    |--------------------------------------------------------------------------
+    | RESPONSE
+    |--------------------------------------------------------------------------
+    */
 
         return response()->json([
             'status' => true,
@@ -389,6 +537,7 @@ class ProductController extends Controller
             'variants' => $product->variants->values(),
 
             'attributes' => array_values($groupedAttributes),
+            'category_tree' => Category::getParentCategories($product->category_id),
         ];
 
         return response()->json([

@@ -50,6 +50,7 @@ class OrderController extends Controller
             ->where('user_id', $user->id)
             ->get();
 
+
         if ($cartItems->isEmpty()) {
             return response()->json([
                 'status' => false,
@@ -68,7 +69,7 @@ class OrderController extends Controller
 
                     'customer_name' => $user->name,
                     'email' => $user->email,
-                    'phone' => $user->phone ?? null,
+                    'phone' => $user->phone_number ?? null,
                     'message' => $request->message,
                     'status' => 'pending'
                 ]);
@@ -79,20 +80,48 @@ class OrderController extends Controller
                         throw new \Exception('A cart product is no longer available.');
                     }
 
+                    // Get variant attributes
+                    $attributes = [];
+
+                    if ($cart->variant && !empty($cart->variant->product_attributes)) {
+
+                        $variantAttributes = $cart->variant->product_attributes;
+
+                        // Extract all attribute IDs
+                        $attributeIds = collect($variantAttributes)
+                            ->pluck('product_attribute_id')
+                            ->filter()
+                            ->unique()
+                            ->values();
+
+                        // Fetch attribute names in one query
+                        $attributeNames = ProductAttribute::whereIn('id', $attributeIds)
+                            ->pluck('name', 'id');
+
+                        // Format attributes
+                        $attributes = collect($variantAttributes)
+                            ->map(function ($item) use ($attributeNames) {
+
+                                return [
+                                    'attribute' => $attributeNames[$item['product_attribute_id']] ?? 'Unknown',
+                                    'value' => $item['value'] ?? null,
+                                ];
+                            })
+                            ->values()
+                            ->toArray();
+                    }
+
                     $order->details()->create([
+
                         'product_id' => $cart->product_id,
 
-                        // Save variant name instead of variant ID
-                        'variant_name' => $cart->variant
-                            ? $cart->variant->name
-                            : null,
-
-                        // Populate from cart if this column exists
-                        'attributes_id' => $cart->attributes_id ?? [],
+                        // New attributes format
+                        'attributes' => $attributes,
 
                         'quantity' => $cart->quantity,
 
-                        'notes' => null
+                        'notes' => null,
+
                     ]);
                 }
 

@@ -23,6 +23,22 @@ const routes = [
           requiresAuth: true,
         },
       },
+      {
+        path: 'profile',
+        name: 'profile',
+        component: () => import('../views/profile/Profile.vue'),
+        meta: {
+          requiresAuth: true,
+        },
+      },
+      {
+        path: 'order/:id',
+        name: 'orderDetail',
+        component: () => import('../views/profile/OrderDetails.vue'),
+        meta: {
+          requiresAuth: true,
+        },
+      },
     ],
   },
   { path: '/:pathMatch(.*)*', redirect: '/' },
