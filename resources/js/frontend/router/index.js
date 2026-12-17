@@ -15,6 +15,8 @@ const routes = [
       { path: 'sign-in', name: 'frontend-sign-in', component: () => import('../views/SignIn.vue') },
       { path: 'create-account', name: 'frontend-create-account', component: () => import('../views/CreateAccount.vue') },
       { path: 'rfq-list', name: 'frontend-rfq-list', component: () => import('../views/Cart.vue') },
+      { path: 'profile', name: 'frontend-profile', component: () => import('../views/Profile.vue') }, 
+      { path: 'order-details/:id', name: 'frontend-order-details', component: () => import('../views/OrderDetails.vue') },
       {
         path: 'checkout',
         name: 'frontend-checkout',
