@@ -111,6 +111,7 @@
     </section>
 
     <!-- Brand Slider -->
+    <!-- Brand Slider -->
     <section class="brand-slider pb-0">
       <div class="container">
         <div class="brand-text">
@@ -118,22 +119,32 @@
           <h2>Brands We Have Worked With</h2>
         </div>
       </div>
+
       <div class="slideMain">
         <Swiper
           class="marquee-swiper"
           :modules="marqueeModules"
           :slides-per-view="'auto'"
-          :space-between="20"
+          :space-between="60"
           :loop="true"
           :speed="5000"
           :allow-touch-move="false"
+          :free-mode="{
+            enabled: true,
+            momentum: false,
+          }"
           :autoplay="{
             delay: 0,
             disableOnInteraction: false,
+            pauseOnMouseEnter: false,
           }"
-          :free-mode="true">
-          <SwiperSlide v-for="(logo, index) in brandLogos" :key="index">
-            <img :src="logo" alt="Brand logo" />
+          :loop-additional-slides="brandLogos.length"
+          :observer="true"
+          :observe-parents="true">
+          <SwiperSlide v-for="(logo, index) in marqueeLogos" :key="index">
+            <div class="brand-logo-item">
+              <img :src="logo" alt="Partner brand" loading="lazy" />
+            </div>
           </SwiperSlide>
         </Swiper>
       </div>
@@ -145,7 +156,7 @@
 import { ref, onMounted, computed } from 'vue';
 
 import { Swiper, SwiperSlide } from 'swiper/vue';
-import { Pagination, Navigation, Autoplay, EffectFade } from 'swiper/modules';
+import { Pagination, Navigation, Autoplay, EffectFade, FreeMode } from 'swiper/modules';
 import { loadingStore } from '@/services/loading';
 import {
   cilPlus,
@@ -223,6 +234,8 @@ const brandLogos = [
   '/frontend-assets/image/WhatsApp9.png',
   '/frontend-assets/image/WhatsApp10.png',
 ];
+// Duplicate logos for continuous scrolling
+const marqueeLogos = [...brandLogos, ...brandLogos, ...brandLogos];
 // Hero slider data
 const slides = ref([
   {
