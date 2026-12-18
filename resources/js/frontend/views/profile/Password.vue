@@ -174,7 +174,7 @@ const savePassword = async () => {
     <form @submit.prevent="savePassword" novalidate>
       <div class="form-grid">
         <!-- CURRENT PASSWORD -->
-        <div class="form-group full-width">
+        <div class="form-group full-width mb-0">
           <label>Current Password</label>
 
           <input
@@ -194,7 +194,7 @@ const savePassword = async () => {
         </div>
 
         <!-- NEW PASSWORD -->
-        <div class="form-group full-width">
+        <div class="form-group full-width mb-0">
           <label>New Password</label>
 
           <input
@@ -216,7 +216,7 @@ const savePassword = async () => {
         </div>
 
         <!-- CONFIRM PASSWORD -->
-        <div class="form-group full-width">
+        <div class="form-group full-width mb-0">
           <label>Confirm New Password</label>
 
           <input
@@ -237,7 +237,7 @@ const savePassword = async () => {
       </div>
 
       <!-- SUBMIT BUTTON -->
-      <button type="submit" class="primary-btn" :disabled="btnLoading">
+      <button type="submit" class="primary-btn mt-4" :disabled="btnLoading">
         <span v-if="btnLoading">
           Please Wait
           <CSpinner size="sm" class="ms-1" />

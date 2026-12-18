@@ -195,7 +195,7 @@ const saveProfile = async () => {
     <form @submit.prevent="saveProfile" novalidate>
       <div class="form-grid">
         <!-- NAME -->
-        <div class="form-group">
+        <div class="form-group mb-0">
           <label>YOUR NAME</label>
 
           <input
@@ -213,7 +213,7 @@ const saveProfile = async () => {
         </div>
 
         <!-- COMPANY NAME -->
-        <div class="form-group">
+        <div class="form-group mb-0">
           <label>COMPANY NAME</label>
 
           <input type="text" v-model.trim="form.company_name" class="form-control" @input="validateField('company_name')" />
@@ -224,7 +224,7 @@ const saveProfile = async () => {
         </div>
 
         <!-- PHONE NUMBER -->
-        <div class="form-group">
+        <div class="form-group mb-0">
           <label>PHONE NUMBER</label>
 
           <input
@@ -244,7 +244,7 @@ const saveProfile = async () => {
         </div>
 
         <!-- EMAIL ADDRESS -->
-        <div class="form-group">
+        <div class="form-group mb-0">
           <label>EMAIL ADDRESS</label>
 
           <input
@@ -263,7 +263,7 @@ const saveProfile = async () => {
       </div>
 
       <!-- SAVE BUTTON -->
-      <button type="submit" class="primary-btn" :disabled="btnLoading">
+      <button type="submit" class="primary-btn mt-4" :disabled="btnLoading">
         <span v-if="btnLoading">
           Saving...
           <CSpinner size="sm" class="ms-1" />

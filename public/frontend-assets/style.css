@@ -1562,7 +1562,7 @@ input:not([type='checkbox']) {
 .increment,
 .decrement1,
 .increment1 {
-  width: 40px;
+  width: 30px;
   display: flex;
   justify-content: center;
   border: 0;
@@ -1995,14 +1995,14 @@ input:not([type='checkbox']) {
   color: #666666;
   font-weight: 400;
   margin-bottom: 0;
-  font-size: 20px;
+  font-size: 15px;
   font-family: var(--font-family-pragraph);
 }
 
 .ite-number > h5 {
   margin-bottom: 0;
   color: var(--black);
-  font-size: var(--font-size);
+  font-size: 15px;
   font-weight: 400;
   font-family: var(--font-family-pragraph);
 }
@@ -2096,8 +2096,8 @@ input:not([type='checkbox']) {
   justify-content: flex-end;
 }
 .click_crose {
-  width: 30px;
-  height: 30px;
+  width: 20px;
+  height: 20px;
   position: relative;
   display: flex;
   justify-content: center;
@@ -2692,7 +2692,7 @@ input:not([type='checkbox']) {
 /* Dropdown panel */
 .category-megamenu .p-megamenu-overlay {
   position: absolute !important;
-  top: 100%;
+  top: 92px;
   left: 0 !important;
   right: 0 !important;
   width: 100% !important;

@@ -15,8 +15,7 @@
         <!-- Breadcrumb -->
         <div class="link-panel">
           <div class="Abrasives-link">
-            <router-link to="/">Home</router-link>
-            /
+            <router-link to="/">Home</router-link> 
 
             <template v-if="product.category_tree?.length">
               <template v-for="category in product.category_tree" :key="category.id">

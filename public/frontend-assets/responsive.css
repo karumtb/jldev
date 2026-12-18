@@ -727,7 +727,17 @@
   }
   .show-productImg{height: auto;}
   .show-productImg > img{height: 320px;}
-
+  .category-megamenu .p-megamenu-overlay {
+      position: relative !important; 
+  }
+  .p-megamenu-mobile .p-megamenu-root-list{top: 31px !important;}
+  .p-megamenu-mobile.p-megamenu-mobile-active .p-megamenu-root-list{padding: 25px 0 !important;}
+  .category-megamenu .p-megamenu-item-link{
+    font-size: 16px !important;
+  }
+  .category-megamenu .p-megamenu-submenu > li > .p-megamenu-item-content .p-megamenu-item-link{
+    font-size: 13px !important;
+  }
  
 }
 @media (max-width: 767px) {
