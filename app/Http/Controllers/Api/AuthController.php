@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Models\Otp;
 use App\Models\Cart;
+use App\Models\Order;
 use App\Mail\OtpVerificationMail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -240,6 +241,8 @@ class AuthController extends Controller
         $otpRecord->delete();
         $data = [];
         if ($request->otp_type == 'email_verification') {
+            $total_pending_order = Order::where('user_id', $user->id)->where('status', 'pending')->count();
+            $user->total_pending_order = $total_pending_order;
             $token = $user->createToken('auth_token')->plainTextToken;
             $data = [
                 'user' => $user,
@@ -368,6 +371,8 @@ class AuthController extends Controller
         }
 
         $token = $user->createToken('auth_token')->plainTextToken;
+        $total_pending_order = Order::where('user_id', $user->id)->where('status', 'pending')->count();
+        $user->total_pending_order = $total_pending_order;
         $this->mergeGuestCart($request, $user->id);
         return response()->json([
             'status' => true,

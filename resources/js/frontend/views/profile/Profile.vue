@@ -183,7 +183,7 @@ const logout = () => {
               <a href="#" :class="{ active: activeTab === 'orders' }" @click.prevent="activeTab = 'orders'">
                 <i class="fa fa-shopping-bag"></i>
                 My Orders
-                <span class="menu-count">3</span>
+                <span class="menu-count">{{ user?.total_pending_order }}</span>
               </a>
             </li>
 
