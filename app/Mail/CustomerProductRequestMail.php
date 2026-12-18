@@ -6,6 +6,7 @@ use App\Models\Order;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Log;
 
 class CustomerProductRequestMail extends Mailable
 {
@@ -16,6 +17,7 @@ class CustomerProductRequestMail extends Mailable
     public function __construct(Order $order)
     {
         $this->order = $order;
+        Log::info($this->order);
     }
 
     public function build()

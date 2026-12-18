@@ -35,6 +35,10 @@ Route::prefix('cart')->group(function () {
 
     Route::post('/clear', [CartController::class, 'clear']);
 });
+Route::post('/search/suggestions', [
+    HomeController::class,
+    'suggestions'
+]);
 Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
