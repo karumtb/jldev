@@ -40,6 +40,14 @@ jobs:
             echo "NPM: $(npm -v)"
 
             # =====================================
+            # PHP Version
+            # =====================================
+
+            echo "PHP version:"
+
+            php8.2 -v
+
+            # =====================================
             # Project Configuration
             # =====================================
 
@@ -83,9 +91,10 @@ jobs:
 
             echo "Installing Composer dependencies..."
 
-            composer install \
+            php8.2 "$(command -v composer)" install \
                 --no-dev \
-                --optimize-autoloader
+                --optimize-autoloader \
+                --no-interaction
 
             # =====================================
             # Vue / Vite Dependencies
@@ -105,7 +114,7 @@ jobs:
 
             echo "Running database migrations..."
 
-            php artisan migrate --force
+            php8.2 artisan migrate --force
 
             # =====================================
             # Laravel Cache Optimization
@@ -113,17 +122,17 @@ jobs:
 
             echo "Optimizing Laravel..."
 
-            php artisan optimize:clear
-            php artisan config:cache
-            php artisan route:cache
-            php artisan view:cache
+            php8.2 artisan optimize:clear
+            php8.2 artisan config:cache
+            php8.2 artisan route:cache
+            php8.2 artisan view:cache
 
             # =====================================
             # Storage Link
             # =====================================
 
             if [ ! -L public/storage ]; then
-                php artisan storage:link
+                php8.2 artisan storage:link
             fi
 
             # =====================================
@@ -150,8 +159,48 @@ jobs:
             # Reload PHP-FPM
             # =====================================
 
+            echo "Reloading PHP-FPM..."
+
             sudo systemctl reload php8.2-fpm
+
+            # =====================================
+            # Start Laravel Development Server
+            # =====================================
+
+            echo "Checking Laravel development server..."
+
+            if pgrep -f '[p]hp8.2 artisan serve --host=0.0.0.0 --port=8000' > /dev/null; then
+
+                echo "Laravel server is already running."
+
+            else
+
+                echo "Starting Laravel server..."
+
+                nohup php8.2 artisan serve \
+                    --host=0.0.0.0 \
+                    --port=8000 \
+                    > storage/logs/serve.log 2>&1 < /dev/null &
+
+                sleep 3
+
+                if pgrep -f '[p]hp8.2 artisan serve --host=0.0.0.0 --port=8000' > /dev/null; then
+                    echo "Laravel development server started successfully."
+                else
+                    echo "ERROR: Laravel development server failed."
+                    cat storage/logs/serve.log
+                    exit 1
+                fi
+
+            fi
+
+            # =====================================
+            # Deployment Complete
+            # =====================================
 
             echo "====================================="
             echo "Deployment completed successfully!"
+            echo "PHP: $(php8.2 -r 'echo PHP_VERSION;')"
+            echo "Node: $(node -v)"
+            echo "Laravel: http://127.0.0.1:8000"
             echo "====================================="
