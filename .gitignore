@@ -9,6 +9,7 @@
 /vendor
 .env
 .env.dev
+.env.production
 .phpactor.json
 .phpunit.result.cache
 Homestead.json
