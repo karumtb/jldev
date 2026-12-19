@@ -83,7 +83,6 @@ const orders = ref([]);
 
 // Error
 const errorMessage = ref('');
-//console.log("HIII");
 // Fetch Customer Orders
 const fetchOrders = async () => {
   loading.value = true;

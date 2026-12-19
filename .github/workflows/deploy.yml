@@ -12,18 +12,35 @@ jobs:
     steps:
       - name: Deploy to EC2 via SSH
         uses: appleboy/ssh-action@v1.0.3
+
         with:
           host: ${{ secrets.EC2_HOST }}
           username: ${{ secrets.EC2_USERNAME }}
           key: ${{ secrets.EC2_SSH_KEY }}
-          script: |
-            set -e
 
-            echo "Starting deployment..."
+          script: |
+            set -Eeuo pipefail
+
+            echo "====================================="
+            echo "Starting production deployment..."
+            echo "====================================="
+
+            # =====================================
+            # Project Configuration
+            # =====================================
+
+            PROJECT_DIR="/var/www/html/jl-industrialsupply.com"
+            REPO_URL="git@github.com:karumtb/jldev.git"
+
+            DEPLOY_USER="$(id -un)"
+
+            cd /var/www/html
 
             # =====================================
             # Load NVM and Node.js 20
             # =====================================
+
+            echo "Loading NVM..."
 
             export NVM_DIR="$HOME/.nvm"
 
@@ -48,13 +65,6 @@ jobs:
             php8.2 -v
 
             # =====================================
-            # Project Configuration
-            # =====================================
-
-            PROJECT_DIR="/var/www/html/jl-industrialsupply.com"
-            REPO_URL="git@github.com:karumtb/jldev.git"
-
-            # =====================================
             # Git Clone or Pull
             # =====================================
 
@@ -70,14 +80,15 @@ jobs:
 
                 echo "First deployment: Cloning repository..."
 
-                sudo mkdir -p "$PROJECT_DIR"
-                sudo chown -R "$USER":"$USER" "$PROJECT_DIR"
-
-                if [ -n "$(ls -A "$PROJECT_DIR" 2>/dev/null)" ]; then
+                if [ -d "$PROJECT_DIR" ] && [ -n "$(ls -A "$PROJECT_DIR" 2>/dev/null)" ]; then
                     echo "ERROR: Project directory is not empty."
-                    echo "Please backup existing files before cloning."
+                    echo "Backup existing files before cloning."
                     exit 1
                 fi
+
+                sudo mkdir -p "$PROJECT_DIR"
+
+                sudo chown "$DEPLOY_USER":"$DEPLOY_USER" "$PROJECT_DIR"
 
                 git clone "$REPO_URL" "$PROJECT_DIR"
 
@@ -86,15 +97,44 @@ jobs:
             cd "$PROJECT_DIR"
 
             # =====================================
+            # Prepare Laravel Directories
+            # =====================================
+
+            echo "Preparing Laravel directories..."
+
+            sudo install -d -o "$DEPLOY_USER" -g www-data -m 2775 \
+                bootstrap/cache \
+                storage \
+                storage/app \
+                storage/app/public \
+                storage/framework \
+                storage/framework/cache \
+                storage/framework/cache/data \
+                storage/framework/sessions \
+                storage/framework/views \
+                storage/logs
+
+            sudo chown -R "$DEPLOY_USER":www-data \
+                bootstrap/cache \
+                storage
+
+            sudo chmod -R 2775 \
+                bootstrap/cache \
+                storage
+
+            # =====================================
             # PHP Dependencies
             # =====================================
 
             echo "Installing Composer dependencies..."
 
-            php8.2 "$(command -v composer)" install \
+            COMPOSER_BIN="$(command -v composer)"
+
+            php8.2 "$COMPOSER_BIN" install \
                 --no-dev \
                 --optimize-autoloader \
-                --no-interaction
+                --no-interaction \
+                --prefer-dist
 
             # =====================================
             # Vue / Vite Dependencies
@@ -102,14 +142,35 @@ jobs:
 
             echo "Installing NPM dependencies..."
 
-            npm install
+            if [ -f package-lock.json ]; then
+                npm ci
+            else
+                npm install
+            fi
 
             echo "Building Vue production assets..."
 
             npm run build -- --mode production
 
             # =====================================
-            # Laravel Migrations
+            # Laravel Storage Link
+            # =====================================
+
+            echo "Configuring storage link..."
+
+            if [ ! -L public/storage ]; then
+
+                if [ -e public/storage ]; then
+                    echo "ERROR: public/storage exists but is not a symbolic link."
+                    exit 1
+                fi
+
+                php8.2 artisan storage:link
+
+            fi
+
+            # =====================================
+            # Database Migrations
             # =====================================
 
             echo "Running database migrations..."
@@ -120,40 +181,79 @@ jobs:
             # Laravel Cache Optimization
             # =====================================
 
-            echo "Optimizing Laravel..."
+            echo "Clearing Laravel caches..."
 
             php8.2 artisan optimize:clear
+
+            echo "Building Laravel production caches..."
+
             php8.2 artisan config:cache
             php8.2 artisan route:cache
             php8.2 artisan view:cache
 
             # =====================================
-            # Storage Link
+            # Final Permissions
             # =====================================
 
-            if [ ! -L public/storage ]; then
-                php8.2 artisan storage:link
+            echo "Setting production permissions..."
+
+            # Laravel writable directories
+            sudo chown -R "$DEPLOY_USER":www-data \
+                storage \
+                bootstrap/cache
+
+            sudo find storage bootstrap/cache \
+                -type d -exec chmod 2775 {} \;
+
+            sudo find storage bootstrap/cache \
+                -type f -exec chmod 664 {} \;
+
+            # Public files remain owned by deploy user
+            # Nginx can read them without write access
+
+            sudo chown "$DEPLOY_USER":www-data public
+
+            sudo find public -type d \
+                -exec chmod 755 {} \;
+
+            sudo find public -type f \
+                -exec chmod 644 {} \;
+
+            # =====================================
+            # Verify Laravel Cache Permissions
+            # =====================================
+
+            echo "Checking Laravel permissions..."
+
+            if ! sudo -u www-data test -w bootstrap/cache; then
+                echo "ERROR: bootstrap/cache is not writable by www-data."
+                exit 1
             fi
 
+            if ! sudo -u www-data test -w storage/framework/cache; then
+                echo "ERROR: storage is not writable by www-data."
+                exit 1
+            fi
+
+            echo "Laravel permissions verified."
+
             # =====================================
-            # Directory Permissions
+            # Verify Vite Build
             # =====================================
 
-            echo "Setting directory permissions..."
+            echo "Checking production assets..."
 
-            sudo chown -R www-data:www-data \
-                storage \
-                bootstrap/cache \
-                public
+            if [ ! -f public/build/manifest.json ]; then
+                echo "ERROR: Vite manifest.json not found."
+                exit 1
+            fi
 
-            # Public directory: 777
-            sudo chmod -R 777 public
+            if [ ! -d public/build/assets ]; then
+                echo "ERROR: Vite assets directory not found."
+                exit 1
+            fi
 
-            # Storage directory: 777
-            sudo chmod -R 777 storage
-
-            # Laravel cache directory: 775
-            sudo chmod -R 775 bootstrap/cache
+            echo "Vite production assets verified."
 
             # =====================================
             # Reload PHP-FPM
@@ -164,43 +264,18 @@ jobs:
             sudo systemctl reload php8.2-fpm
 
             # =====================================
-            # Start Laravel Development Server
-            # =====================================
-
-            echo "Checking Laravel development server..."
-
-            if pgrep -f '[p]hp8.2 artisan serve --host=0.0.0.0 --port=8000' > /dev/null; then
-
-                echo "Laravel server is already running."
-
-            else
-
-                echo "Starting Laravel server..."
-
-                nohup php8.2 artisan serve \
-                    --host=0.0.0.0 \
-                    --port=8000 \
-                    > storage/logs/serve.log 2>&1 < /dev/null &
-
-                sleep 3
-
-                if pgrep -f '[p]hp8.2 artisan serve --host=0.0.0.0 --port=8000' > /dev/null; then
-                    echo "Laravel development server started successfully."
-                else
-                    echo "ERROR: Laravel development server failed."
-                    cat storage/logs/serve.log
-                    exit 1
-                fi
-
-            fi
-
-            # =====================================
             # Deployment Complete
             # =====================================
 
             echo "====================================="
             echo "Deployment completed successfully!"
+            echo "====================================="
+
+            echo "Project: $PROJECT_DIR"
             echo "PHP: $(php8.2 -r 'echo PHP_VERSION;')"
             echo "Node: $(node -v)"
-            echo "Laravel: http://127.0.0.1:8000"
+            echo "Nginx: Running"
+            echo "PHP-FPM: Running"
+            echo "Website: https://jl-industrialsupply.com"
+
             echo "====================================="
