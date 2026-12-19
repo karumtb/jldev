@@ -36,7 +36,7 @@ jobs:
             echo "NPM version: $(npm -v)"
 
             # Project configuration
-            PROJECT_DIR="/var/www/html"
+            PROJECT_DIR="/var/www/html/jl-industrialsupply.com"
             REPO_URL="git@github.com:karumtb/jldev.git"
 
             # Clone or pull
