@@ -17,54 +17,72 @@ jobs:
           username: ${{ secrets.EC2_USERNAME }}
           key: ${{ secrets.EC2_SSH_KEY }}
           script: |
+            set -e
+
             # Load NVM
             export NVM_DIR="$HOME/.nvm"
-            [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
 
-            # Use Node.js 20
+            if [ -s "$NVM_DIR/nvm.sh" ]; then
+                source "$NVM_DIR/nvm.sh"
+            else
+                echo "ERROR: NVM is not installed for this user."
+                exit 1
+            fi
+
+            # Node version
             nvm use 20
+
+            echo "Node version: $(node -v)"
+            echo "NPM version: $(npm -v)"
 
             # Project configuration
             PROJECT_DIR="/var/www/html"
             REPO_URL="git@github.com:karumtb/jldev.git"
 
-            # First deployment: Clone
-            if [ ! -d "$PROJECT_DIR/.git" ]; then
+            # Clone or pull
+            if [ -d "$PROJECT_DIR/.git" ]; then
+
+                echo "Pulling latest changes..."
+                cd "$PROJECT_DIR"
+                git pull --ff-only origin main
+
+            else
+
                 echo "First deployment: Cloning repository..."
 
-                sudo mkdir -p "$PROJECT_DIR"
-                sudo chown -R "$USER":"$USER" "$PROJECT_DIR"
+                if [ -n "$(ls -A "$PROJECT_DIR" 2>/dev/null)" ]; then
+                    echo "ERROR: Project directory is not empty."
+                    echo "Please back up existing files and prepare the directory."
+                    exit 1
+                fi
 
                 git clone "$REPO_URL" "$PROJECT_DIR"
-            else
-                echo "Existing deployment: Pulling latest code..."
-
-                cd "$PROJECT_DIR"
-                git pull origin main
             fi
 
             cd "$PROJECT_DIR"
 
-            # Install PHP dependencies
+            # PHP dependencies
             composer install --no-dev --optimize-autoloader
 
-            # Install JS dependencies
+            # Vue dependencies
             npm install
 
-            # Build Vue assets
+            # Build frontend
             npm run build -- --mode production
 
-            # Run migrations
+            # Laravel migrations
             php artisan migrate --force
 
-            # Laravel optimizations
+            # Clear and rebuild cache
             php artisan optimize:clear
             php artisan config:cache
             php artisan route:cache
             php artisan view:cache
 
-            # Fix permissions
+            # Permissions
             sudo chown -R www-data:www-data storage bootstrap/cache
 
             # Reload PHP-FPM
             sudo systemctl reload php8.2-fpm
+
+            echo "Deployment completed successfully!"
