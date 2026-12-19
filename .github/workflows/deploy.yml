@@ -19,70 +19,139 @@ jobs:
           script: |
             set -e
 
-            # Load NVM
+            echo "Starting deployment..."
+
+            # =====================================
+            # Load NVM and Node.js 20
+            # =====================================
+
             export NVM_DIR="$HOME/.nvm"
 
             if [ -s "$NVM_DIR/nvm.sh" ]; then
                 source "$NVM_DIR/nvm.sh"
             else
-                echo "ERROR: NVM is not installed for this user."
+                echo "ERROR: NVM is not installed."
                 exit 1
             fi
 
-            # Node version
             nvm use 20
 
-            echo "Node version: $(node -v)"
-            echo "NPM version: $(npm -v)"
+            echo "Node: $(node -v)"
+            echo "NPM: $(npm -v)"
 
-            # Project configuration
+            # =====================================
+            # Project Configuration
+            # =====================================
+
             PROJECT_DIR="/var/www/html/jl-industrialsupply.com"
             REPO_URL="git@github.com:karumtb/jldev.git"
 
-            # Clone or pull
+            # =====================================
+            # Git Clone or Pull
+            # =====================================
+
             if [ -d "$PROJECT_DIR/.git" ]; then
 
-                echo "Pulling latest changes..."
+                echo "Pulling latest code..."
+
                 cd "$PROJECT_DIR"
+
                 git pull --ff-only origin main
 
             else
 
                 echo "First deployment: Cloning repository..."
 
+                sudo mkdir -p "$PROJECT_DIR"
+                sudo chown -R "$USER":"$USER" "$PROJECT_DIR"
+
                 if [ -n "$(ls -A "$PROJECT_DIR" 2>/dev/null)" ]; then
                     echo "ERROR: Project directory is not empty."
-                    echo "Please back up existing files and prepare the directory."
+                    echo "Please backup existing files before cloning."
                     exit 1
                 fi
 
                 git clone "$REPO_URL" "$PROJECT_DIR"
+
             fi
 
             cd "$PROJECT_DIR"
 
-            # PHP dependencies
-            composer install --no-dev --optimize-autoloader
+            # =====================================
+            # PHP Dependencies
+            # =====================================
 
-            # Vue dependencies
+            echo "Installing Composer dependencies..."
+
+            composer install \
+                --no-dev \
+                --optimize-autoloader
+
+            # =====================================
+            # Vue / Vite Dependencies
+            # =====================================
+
+            echo "Installing NPM dependencies..."
+
             npm install
 
-            # Build frontend
+            echo "Building Vue production assets..."
+
             npm run build -- --mode production
 
-            # Laravel migrations
+            # =====================================
+            # Laravel Migrations
+            # =====================================
+
+            echo "Running database migrations..."
+
             php artisan migrate --force
 
-            # Clear and rebuild cache
+            # =====================================
+            # Laravel Cache Optimization
+            # =====================================
+
+            echo "Optimizing Laravel..."
+
             php artisan optimize:clear
             php artisan config:cache
             php artisan route:cache
             php artisan view:cache
 
-            # Permissions
-            sudo chown -R www-data:www-data storage bootstrap/cache
+            # =====================================
+            # Storage Link
+            # =====================================
 
+            if [ ! -L public/storage ]; then
+                php artisan storage:link
+            fi
+
+            # =====================================
+            # Directory Permissions
+            # =====================================
+
+            echo "Setting directory permissions..."
+
+            sudo chown -R www-data:www-data \
+                storage \
+                bootstrap/cache \
+                public
+
+            # Public directory: 777
+            sudo chmod -R 777 public
+
+            # Storage directory: 777
+            sudo chmod -R 777 storage
+
+            # Laravel cache directory: 775
+            sudo chmod -R 775 bootstrap/cache
+
+            # =====================================
             # Reload PHP-FPM
+            # =====================================
+
             sudo systemctl reload php8.2-fpm
 
+            echo "====================================="
             echo "Deployment completed successfully!"
+            echo "====================================="
