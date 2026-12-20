@@ -150,7 +150,7 @@ jobs:
 
             echo "Building Vue production assets..."
 
-            npm run build
+            npm run build -- --mode production
 
             # =====================================
             # Laravel Storage Link
