@@ -181,7 +181,7 @@ jobs:
             # Laravel Cache Optimization
             # =====================================
 
-            echo "Clearing Laravel caches..."
+            echo "Clearing Laravel caches.."
 
             php8.2 artisan optimize:clear
 
