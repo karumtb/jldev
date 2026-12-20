@@ -190,6 +190,7 @@ jobs:
             php8.2 artisan config:cache
             php8.2 artisan route:cache
             php8.2 artisan view:cache
+            php8.2 artisan queue:restart
 
             # =====================================
             # Final Permissions
