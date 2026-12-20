@@ -185,7 +185,7 @@ jobs:
 
             php8.2 artisan optimize:clear
 
-            echo "Building Laravel production caches..."
+            echo "Building Laravel production caches...."
 
             php8.2 artisan config:cache
             php8.2 artisan route:cache
