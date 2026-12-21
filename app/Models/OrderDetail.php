@@ -15,14 +15,14 @@ class OrderDetail extends Model
         'product_id',
         'attributes',
         'quantity',
-        'notes'
+        'notes',
     ];
 
     protected $casts = [
         'order_id' => 'integer',
         'product_id' => 'integer',
         'attributes' => 'array',
-        'quantity' => 'integer'
+        'quantity' => 'integer',
     ];
 
     public function order(): BelongsTo
@@ -35,14 +35,14 @@ class OrderDetail extends Model
         return $this->belongsTo(Product::class);
     }
 
-    /**
-     * Get selected product attributes.
-     */
     public function attributeRecords()
     {
-        return ProductAttribute::whereIn(
-            'id',
-            $this->attributes ?? []
-        )->get();
+        $attributes = $this->getAttribute('attributes') ?? [];
+
+        $ids = collect($attributes)
+            ->filter(fn($value) => is_numeric($value))
+            ->values();
+
+        return ProductAttribute::whereIn('id', $ids)->get();
     }
 }

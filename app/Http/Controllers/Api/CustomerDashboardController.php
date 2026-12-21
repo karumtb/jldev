@@ -23,7 +23,7 @@ class CustomerDashboardController extends Controller
 
             // Pending orders (Pending + Processing)
             $pendingOrders = (clone $orders)
-                ->whereIn('status', ['pending', 'processing'])
+                ->whereIn('status', ['pending'])
                 ->count();
 
             // Completed orders

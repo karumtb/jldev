@@ -177,6 +177,16 @@ const fetchDashboard = async () => {
         pending_orders: Number(summaryData.pending_orders) || 0,
         completed_orders: Number(summaryData.completed_orders) || 0,
       };
+      const totalOrders = summary.pending_orders ?? summary.pending_orders ?? summary.pending_orders ?? 0;
+
+      // Dispatch total order count to parent
+      window.dispatchEvent(
+        new CustomEvent('customer-orders-count', {
+          detail: {
+            total: Number(totalOrders),
+          },
+        })
+      );
 
       orders.value = Array.isArray(dashboardData.recent_orders) ? dashboardData.recent_orders : [];
     } else {

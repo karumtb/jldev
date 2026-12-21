@@ -5,6 +5,8 @@ use App\Http\Controllers\Admin\MasterController;
 use App\Http\Controllers\Admin\ImageController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ProductAttributeController;
+use App\Http\Controllers\Admin\OrderController;
+use App\Http\Controllers\Admin\DashboardController;
 
 use Illuminate\Support\Facades\Route;
 
@@ -27,6 +29,13 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/product-attribite/index', [ProductAttributeController::class, 'index']);
     Route::post('/product-attribite/destroy', [ProductAttributeController::class, 'destroy']);
     Route::post('/product/import', [ProductController::class, 'import']);
+    Route::post('/dashboard', [DashboardController::class, 'index']);
+    Route::post('/admin/change-password', [AuthController::class, 'changePassword']);
 
     Route::post('/remove', [ProductController::class, 'destroy']);
+    Route::prefix('orders')->group(function () {
+        Route::post('/index', [OrderController::class, 'index']);
+        Route::post('/show', [OrderController::class, 'show']);
+        Route::post('/update-status', [OrderController::class, 'updateStatus']);
+    });
 });
