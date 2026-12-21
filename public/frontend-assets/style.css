@@ -222,10 +222,10 @@ header .row {
 }
 
 .Search-ber svg {
-  position: absolute;
-  left: 16px;
-  top: 50%;
-  transform: translateY(-50%);
+     position: absolute;
+    left: 16px;
+    top: 14px;
+    z-index: 1;
 }
 
 .contact-details .Search-ber input {
@@ -3247,6 +3247,22 @@ main:has(.product-show) .SpecificationsBrand_box {
   font-weight: 600;
   text-decoration: none;
 } */
+.filter-error {
+    margin-top: 20px;
+}
+.mw-auto{
+  min-width: auto !important;
+}
+button.search-clear {
+    position: absolute;
+    right: 3px;
+    top: 13px;
+    background: transparent;
+    outline: none;
+    border: none !important;
+    box-shadow: none !important;
+    width: 30px;
+}
 
 /* Responsive */
 
