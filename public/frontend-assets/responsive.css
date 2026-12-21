@@ -739,6 +739,10 @@
   .category-megamenu .p-megamenu-submenu > li > .p-megamenu-item-content .p-megamenu-item-link{
     font-size: 13px !important;
   }
+  .Search-ber svg { 
+    left: 13px;
+    top: 9px; 
+  }
  
 }
 @media (max-width: 767px) {
