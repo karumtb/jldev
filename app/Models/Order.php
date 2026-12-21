@@ -14,15 +14,16 @@ class Order extends Model
         'order_number',
         'user_id',
         'message',
-        'status'
+        'status',
     ];
 
     public function details()
     {
         return $this->hasMany(OrderDetail::class);
     }
+
     public function customer()
     {
-        return $this->hasMany(User::class);
+        return $this->belongsTo(User::class, 'user_id');
     }
 }

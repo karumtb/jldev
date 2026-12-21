@@ -12,7 +12,7 @@
     <!-- ERROR -->
     <div v-else-if="errorMessage" class="filter-error">
       {{ errorMessage }}
-      <button type="button" @click="fetchFilters">Retry</button>
+      <button type="button" @click="fetchFilters" class="theme-btn mw-auto">Retry</button>
     </div>
 
     <!-- DYNAMIC ATTRIBUTES -->

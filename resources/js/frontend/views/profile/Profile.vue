@@ -120,8 +120,18 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   window.removeEventListener('storage', handleStorageChange);
+  window.removeEventListener('customer-orders-count', handleOrderCount);
 });
+// --------------------------------------------------
+// TOTAL ORDER COUNT
+// --------------------------------------------------
 
+const handleOrderCount = (event) => {
+  user.value.total_pending_order = event.detail.total;
+};
+
+// Register listener immediately
+window.addEventListener('customer-orders-count', handleOrderCount);
 // --------------------------------------------------
 // LOGOUT
 // --------------------------------------------------
