@@ -3247,6 +3247,12 @@ main:has(.product-show) .SpecificationsBrand_box {
   font-weight: 600;
   text-decoration: none;
 } */
+.filter-error {
+    margin-top: 20px;
+}
+.mw-auto{
+  min-width: auto !important;
+}
 
 /* Responsive */
 

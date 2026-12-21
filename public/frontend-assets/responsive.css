@@ -729,6 +729,7 @@
   .show-productImg > img{height: 320px;}
   .category-megamenu .p-megamenu-overlay {
       position: relative !important; 
+      top: auto;
   }
   .p-megamenu-mobile .p-megamenu-root-list{top: 31px !important;}
   .p-megamenu-mobile.p-megamenu-mobile-active .p-megamenu-root-list{padding: 25px 0 !important;}
@@ -1817,5 +1818,13 @@
   }
   .meet-imgBox > div > img { 
       height: 84vw; 
+  }
+  .image-textbox h2 {
+      height: auto;
+      min-height: auto;
+      max-height: initial;
+  }
+  main {
+      padding-bottom: calc(var(--padding) * 3);
   }
 }
